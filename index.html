@@ -679,7 +679,6 @@ html:has(#modelLoading:not(.hidden)) { overflow: hidden; }
   }
 }
 
-
 /* Mobile loading: avoid costly SVG filter and simultaneous float effects.
    The water-flow animation remains active and seamless. */
 @media (max-width: 767px) {
@@ -687,8 +686,6 @@ html:has(#modelLoading:not(.hidden)) { overflow: hidden; }
   .fc-loader-brand { animation: none !important; }
   .fc-pad-water, .fc-water-shimmer { animation-duration: 1.8s; }
 }
-
-
 
 /* Confirmation dialog: fixed to the VIEWPORT, not the page content. */
 .fc-modal-backdrop {
@@ -930,9 +927,142 @@ body { background: radial-gradient(ellipse at 50% 0%, #fffcf7 0%, #f3e8d5 75%, #
 #presetModeSetting[data-mode="HEAT"] { background: #fff4e9; border-color: #f4c4a5; }
 #presetModeSetting[data-mode="COOL"] { background: #e7efff; border-color: #bfd5fa; }
 
+
+/* Unobstructed viewer toolbar and content-driven desktop column alignment. */
+.viewerstatus {
+  position: static;
+  inset: auto;
+  margin: 0;
+  padding: 8px 20px;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  background: rgba(255,252,247,.93);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+#viewerText { min-width: 0; overflow-wrap: anywhere; }
+.vieweractions { flex-shrink: 0; }
+.vieweractions button { white-space: nowrap; }
+@media (min-width:1121px) {
+  /* The center stack and actual configuration content establish the row.
+     Size containment excludes the long preset list from intrinsic row sizing. */
+  .layout { align-items: stretch; }
+  .layout > .stack:not(.right) {
+    align-self: start;
+    grid-template-rows: auto auto;
+  }
+  .layout > aside.card {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    height: auto;
+    overflow: hidden;
+  }
+  .layout > aside.card > h2,
+  .layout > aside.card > p { flex-shrink: 0; }
+  .layout > aside.card .presetlist {
+    contain: size;
+    flex: 1 1 0;
+    min-height: 0;
+    height: auto;
+    max-height: none;
+    grid-auto-rows: max-content;
+    align-content: start;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+  .layout > .right {
+    align-self: stretch;
+    grid-template-rows: 1fr;
+    min-height: 0;
+  }
+  .layout > .right > .card {
+    height: auto;
+    display: flex;
+    flex-direction: column;
+  }
+  .layout > .right > .card .demo-controls {
+    margin-top: auto;
+    padding-top: 12px;
+  }
+  .layout > .right > .card .fieldlabel { margin-top: 22px; }
+  .layout > .right > .card .setting { padding: 15px 12px; }
+}
+@media (max-width:1120px) {
+  .layout > .right { grid-template-columns: 1fr; }
+}
+@media (max-width:720px) {
+  .viewerstatus { padding: 8px 12px; }
+}
+
+
+/* Fill the existing configuration gap without setting a new column height. */
+.session-notes {
+  margin-top: 16px;
+  padding: 13px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: rgba(231,239,255,.45);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+.session-notes label { font-size: 13px; font-weight: 800; color: #142d58; }
+.session-notes p, .session-notes small { font-size: 11px; color: var(--muted); margin: 0; }
+.session-notes textarea {
+  font: inherit;
+  font-size: 12px;
+  color: #142d58;
+  background: rgba(255,252,247,.95);
+  border: 1px solid #bfd5fa;
+  border-radius: 9px;
+  padding: 10px;
+  width: 100%;
+  min-height: 48px;
+  height: 72px;
+  resize: none;
+}
+.session-notes textarea:focus-visible { outline: 2px solid var(--royal-blue); outline-offset: 2px; }
+@media (min-width:1121px) {
+  .layout > .right > .card .session-notes {
+    contain: size;
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: auto;
+  }
+  .session-notes textarea { flex: 1 1 72px; }
+}
+
+
+/* Space between the header and dashboard after removing the welcome section. */
+.shell > .layout { margin-top: 20px; }
+
+/* Session history: matches the dashboard without resizing its columns. */
+.notes-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-shrink:0; }
+.history-button { background:#e7efff; color:#19429e; border:1px solid #bfd5fa; border-radius:9px; padding:7px 10px; font-size:11px; font-weight:800; white-space:nowrap; }
+.history-button:hover { background:#d6e4ff; }
+.history-dialog { width:min(760px,100%); text-align:left; display:flex; flex-direction:column; gap:12px; }
+.history-heading { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+.history-heading h2 { margin:0; color:#142d58; }
+.history-dialog > p { margin:0; font-size:12px; }
+.history-list { min-height:0; overflow:auto; display:grid; gap:10px; }
+.history-entry { border:1px solid #d9e4fb; border-radius:12px; padding:14px; background:#fff; }
+.history-entry h3 { margin:0 0 5px; font-size:14px; color:#142d58; overflow-wrap:anywhere; }
+.history-entry p { margin:5px 0; font-size:12px; overflow-wrap:anywhere; }
+.history-entry dl { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:12px 0; }
+.history-entry dt { font-size:11px; color:var(--muted); }
+.history-entry dd { margin:3px 0 0; font-size:13px; font-weight:700; overflow-wrap:anywhere; }
+.history-entry .history-note { white-space:pre-wrap; background:#eef4ff; padding:10px; border-radius:8px; }
+.history-dialog .history-empty { padding:20px; text-align:center; color:var(--muted); }
+.history-footer { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+.history-footer small { color:var(--muted); }
+#historyBackdrop { z-index:99998; }
+
 </style>
   <script type="importmap">
-   {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/"}}
+   {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}
   </script>
  <script>
   // Continue the loading-animation phase after returning from Body Chart.
@@ -1004,19 +1134,6 @@ body { background: radial-gradient(ellipse at 50% 0%, #fffcf7 0%, #f3e8d5 75%, #
      </div>
     </div>
    </header>
-   <section class="welcome">
-    <div>
-     <div class="eyebrow">
-      PRESET-BASED THERAPY
-     </div>
-     <h1>
-      Personalized therapy, visualized.
-     </h1>
-     <p>
-      Select an available preset, explore its target region, and adjust comfort settings within the defined limits.
-     </p>
-    </div>
-   </section>
    <main class="layout">
     <aside class="card">
      <h2>
@@ -1040,13 +1157,6 @@ body { background: radial-gradient(ellipse at 50% 0%, #fffcf7 0%, #f3e8d5 75%, #
         COOLING
        </span>
       </div>
-      <div class="viewerarea">
-       <div class="platform">
-       </div>
-       <div id="scene">
-       </div>
-
-
        <div class="viewerstatus">
         <span id="viewerText">
          Preparing 3D viewer…
@@ -1057,6 +1167,14 @@ body { background: radial-gradient(ellipse at 50% 0%, #fffcf7 0%, #f3e8d5 75%, #
          </button>
         </div>
        </div>
+      <div class="viewerarea">
+       <div class="platform">
+       </div>
+       <div id="scene">
+       </div>
+
+
+
       </div>
      </div>
      <div class="card">
@@ -1165,6 +1283,12 @@ body { background: radial-gradient(ellipse at 50% 0%, #fffcf7 0%, #f3e8d5 75%, #
         </strong>
        </div>
       </div>
+      <section class="session-notes" aria-labelledby="sessionNotesTitle">
+        <div class="notes-heading"><label id="sessionNotesTitle" for="sessionNotes">Session notes</label><button class="history-button" id="historyBtn" type="button" aria-haspopup="dialog">History</button></div>
+        <p>Optional observations for this demo session.</p>
+        <textarea id="sessionNotes" placeholder="Add session observations here…" aria-describedby="sessionNotesHelp"></textarea>
+        <small id="sessionNotesHelp">Notes are saved locally when a demo ends. Avoid entering identifying information.</small>
+      </section>
       <div class="demo-controls">
         <div class="demo-actions">
           <button class="btn" id="startBtn" type="button">Start Demo</button>
@@ -1205,6 +1329,15 @@ body { background: radial-gradient(ellipse at 50% 0%, #fffcf7 0%, #f3e8d5 75%, #
       </div>
     </div>
   </div>
+  <div class="fc-modal-backdrop" id="historyBackdrop" hidden>
+    <section class="fc-modal history-dialog" role="dialog" aria-modal="true" aria-labelledby="historyTitle">
+      <div class="history-heading"><h2 id="historyTitle">Session History</h2><button class="history-button" id="historyClose" type="button">Close ×</button></div>
+      <p>Simulated demo sessions only — not clinical measurements.</p>
+      <div id="historyList" class="history-list"></div>
+      <div class="history-footer"><small id="historyCount"></small><button class="history-button" id="historyClear" type="button">Clear history</button></div>
+      <p id="historyNotice" role="status"></p>
+    </section>
+  </div>
   <script type="module">
     import * as THREE from 'three';
     import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
@@ -1213,6 +1346,7 @@ body { background: radial-gradient(ellipse at 50% 0%, #fffcf7 0%, #f3e8d5 75%, #
     import { REGIONS } from './data/bodyRegions.js';
     import { THERAPY_PRESETS } from './data/therapyPresets.js';
     import { FRONT_DIRECTION, SKIN_HEX, CLINIC_MODEL_URL, RUG_NAME } from './config/modelConfig.js';
+    import { HUMAN_SHADOW, CLINIC_SHADOW } from './config/lightingConfig.js';
     
     // Keep the Body Chart's animated character pipeline, with a lightweight
     // simplified clinic environment for the dashboard.
@@ -1271,7 +1405,10 @@ body { background: radial-gradient(ellipse at 50% 0%, #fffcf7 0%, #f3e8d5 75%, #
     });
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.05;
+    renderer.toneMappingExposure = 1.08;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.autoUpdate = false;
     renderer.setPixelRatio(Math.min(devicePixelRatio, mobile.matches ? 1.25 : 1.6));
     $('scene').appendChild(renderer.domElement);
     
@@ -1285,19 +1422,197 @@ body { background: radial-gradient(ellipse at 50% 0%, #fffcf7 0%, #f3e8d5 75%, #
       cameraMoving = false;
     });
     
-    const hemisphere = new THREE.HemisphereLight(0xffffff, 0x7c8fae, 1.5);
-    scene.add(hemisphere);
-    const key = new THREE.DirectionalLight(0xffffff, 2.0);
-    key.position.set(3, 5, 6);
-    scene.add(key);
-    const fill = new THREE.DirectionalLight(0xb5caff, 0.35);
-    fill.position.set(-3, 3, -4);
-    scene.add(fill);
+// Lighting
+scene.add(new THREE.HemisphereLight(
+  0xf4ffff,
+  0x899d9b,
+  1.45
+));
+
+const clinicKeyLight = new THREE.DirectionalLight(
+  0xfff3e4,
+  CLINIC_SHADOW.lightIntensity
+);
+
+clinicKeyLight.castShadow = true;
+clinicKeyLight.shadow.mapSize.set(
+  mobile.matches
+    ? Math.min(CLINIC_SHADOW.mobileResolution, 512)
+    : CLINIC_SHADOW.desktopResolution,
+  mobile.matches
+    ? Math.min(CLINIC_SHADOW.mobileResolution, 512)
+    : CLINIC_SHADOW.desktopResolution
+);
+
+clinicKeyLight.shadow.bias = CLINIC_SHADOW.bias;
+clinicKeyLight.shadow.normalBias = CLINIC_SHADOW.normalBias;
+
+scene.add(clinicKeyLight);
+
+const fillLight = new THREE.DirectionalLight(0xd5f6ff, .72);
+fillLight.position.set(-4, 3, -3);
+scene.add(fillLight);
+
+const rimLight = new THREE.DirectionalLight(0xb4caff, .35);
+rimLight.position.set(-3, 3, -4);
+scene.add(rimLight);
+
 
     // BODY CHART HOSPITAL: same imported GLB, arrangement and relative scale.
     // Only the human rotates; the camera keeps looking into the clinic.
     const clinicGroup = new THREE.Group();
     scene.add(clinicGroup);
+function clinicMaterial(color, roughness = .9) {
+  return new THREE.MeshStandardMaterial({
+    color,
+    roughness,
+    side: THREE.DoubleSide
+  });
+}
+
+function buildClinicShell(H) {
+  const width = H * 10;
+  const roomHeight = H * 3;
+  const wallZ = -H * 2.6;
+
+  const floor = new THREE.Mesh(
+    new THREE.PlaneGeometry(width, H * 8),
+    clinicMaterial("#eadcc5")
+  );
+
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.y = -H * .055;
+  clinicGroup.add(floor);
+
+  const floorShadowCatcher = new THREE.Mesh(
+    new THREE.PlaneGeometry(width, H * 8),
+    new THREE.ShadowMaterial({
+      color: 0x233b3d,
+      opacity: HUMAN_SHADOW.opacity
+    })
+  );
+
+  floorShadowCatcher.rotation.x = -Math.PI / 2;
+  floorShadowCatcher.position.y = -H * .055 + .001;
+  floorShadowCatcher.receiveShadow = true;
+  clinicGroup.add(floorShadowCatcher);
+
+  const wall = new THREE.Mesh(
+    new THREE.PlaneGeometry(width, roomHeight),
+    clinicMaterial("#f5ead9")
+  );
+
+  wall.position.set(
+    0,
+    roomHeight / 2 - H * .05,
+    wallZ
+  );
+
+  clinicGroup.add(wall);
+
+  const trim = new THREE.Mesh(
+    new THREE.BoxGeometry(width, H * .03, H * .03),
+    clinicMaterial("#d7c5a9")
+  );
+
+  trim.position.set(0, H * .12, wallZ + H * .02);
+  clinicGroup.add(trim);
+
+  const topBand = new THREE.Mesh(
+    new THREE.BoxGeometry(width, H * .06, H * .05),
+    clinicMaterial("#fffcf7")
+  );
+
+  topBand.position.set(0, H * 2.8, wallZ + H * .03);
+  clinicGroup.add(topBand);
+
+  const windowFrame = new THREE.Mesh(
+    new THREE.BoxGeometry(H * 1.2, H * .82, H * .05),
+    clinicMaterial("#ffffff")
+  );
+
+  windowFrame.position.set(
+    -H * 2.4,
+    H * 1.5,
+    wallZ + H * .06
+  );
+
+  clinicGroup.add(windowFrame);
+
+  const windowPane = new THREE.Mesh(
+    new THREE.PlaneGeometry(H * 1.08, H * .70),
+    clinicMaterial("#dce8fc", .4)
+  );
+
+  windowPane.position.set(
+    -H * 2.4,
+    H * 1.5,
+    wallZ + H * .091
+  );
+
+  clinicGroup.add(windowPane);
+
+  const artFrame = new THREE.Mesh(
+    new THREE.BoxGeometry(H * .82, H * .92, H * .05),
+    clinicMaterial("#c9ad8e")
+  );
+
+  artFrame.position.set(
+    H * 2.4,
+    H * 1.52,
+    wallZ + H * .06
+  );
+
+  clinicGroup.add(artFrame);
+
+  const artPanel = new THREE.Mesh(
+    new THREE.PlaneGeometry(H * .72, H * .82),
+    clinicMaterial("#fffcf7")
+  );
+
+  artPanel.position.set(
+    H * 2.4,
+    H * 1.52,
+    wallZ + H * .091
+  );
+
+  clinicGroup.add(artPanel);
+}
+
+function configureClinicShadowCamera(H) {
+  const cam = clinicKeyLight.shadow.camera;
+  const extent = H * (CLINIC_SHADOW.frustumScale ?? 5);
+
+  cam.left = -extent;
+  cam.right = extent;
+  cam.top = extent;
+  cam.bottom = -extent;
+  cam.near = Math.max(.01, H * .1);
+  cam.far = H * 30;
+  cam.updateProjectionMatrix();
+
+  const position = CLINIC_SHADOW.lightPosition ?? [-2.8, 7, 4];
+  const target = CLINIC_SHADOW.lightTarget ?? [0, .8, -.4];
+
+  clinicKeyLight.position.set(
+    H * position[0],
+    H * position[1],
+    H * position[2]
+  );
+
+  clinicKeyLight.target.position.set(
+    H * target[0],
+    H * target[1],
+    H * target[2]
+  );
+
+  scene.add(clinicKeyLight.target);
+}
+
+
+    buildClinicShell(MODEL_HEIGHT);
+    configureClinicShadowCamera(MODEL_HEIGHT);
+
     const CLINIC_MOTION = {
       enabled: true,
       rotationSpeed: 0.28,
@@ -1334,24 +1649,55 @@ body { background: radial-gradient(ellipse at 50% 0%, #fffcf7 0%, #f3e8d5 75%, #
       });
     }
 
+    // The rug is independent of the moving clinic and stays under the human.
+    const RUG_SETTINGS = {
+      width: 0.95,       // world units; human height is 1.7
+      depth: 0.70,       // maximum front-to-back size
+      surfaceY: -0.012  // keep the rug surface just below the grounded feet
+    };
+
+    function centerClinicRug(model) {
+      const rug = model.getObjectByName(RUG_NAME);
+      if (!rug) {
+        console.warn('Clinic rug not found:', RUG_NAME);
+        return;
+      }
+      model.updateWorldMatrix(true, true);
+      const initial = new THREE.Box3().setFromObject(rug);
+      if (initial.isEmpty()) return;
+      // Preserve world transform while removing the rug from clinic animation.
+      scene.attach(rug);
+      const size = new THREE.Box3().setFromObject(rug).getSize(new THREE.Vector3());
+      const factor = Math.min(1,
+        RUG_SETTINGS.width / Math.max(size.x, 0.001),
+        RUG_SETTINGS.depth / Math.max(size.z, 0.001)
+      );
+      rug.scale.multiplyScalar(factor);
+      rug.updateWorldMatrix(true, true);
+      const box = new THREE.Box3().setFromObject(rug);
+      const center = box.getCenter(new THREE.Vector3());
+      rug.position.x += bodyRoot.position.x - center.x;
+      rug.position.z += bodyRoot.position.z - center.z;
+      rug.position.y += RUG_SETTINGS.surfaceY - box.max.y;
+      rug.updateWorldMatrix(true, true);
+      const rugBox = new THREE.Box3().setFromObject(rug);
+      const rugSize = rugBox.getSize(new THREE.Vector3());
+      const rugCenter = rugBox.getCenter(new THREE.Vector3());
+      const catcher = new THREE.Mesh(
+        new THREE.PlaneGeometry(rugSize.x, rugSize.z),
+        new THREE.ShadowMaterial({ color: 0x233b3d, opacity: HUMAN_SHADOW.opacity })
+      );
+      catcher.rotation.x = -Math.PI / 2;
+      catcher.position.set(rugCenter.x, rugBox.max.y + 0.0015, rugCenter.z);
+      catcher.receiveShadow = true;
+      scene.add(catcher);
+    }
+
     async function loadClinic() {
       try {
         const gltf = await new GLTFLoader().loadAsync(CLINIC_MODEL_URL);
         const model = gltf.scene;
         clinicGroup.add(model);
-        // Remove the hospital rug so it cannot cover the model's ankles.
-        // Hide the named rug node (including all its child meshes), while
-        // retaining the hospital floor and the rest of the furniture.
-        const rugNames = [RUG_NAME, 'rug', 'carpet', 'floor-mat', 'floor_mat'];
-        let hiddenRugCount = 0;
-        model.traverse(object => {
-          const name = (object.name || '').toLowerCase();
-          if (rugNames.some(term => term && name.includes(term.toLowerCase()))) {
-            object.visible = false;
-            hiddenRugCount++;
-          }
-        });
-        if (!hiddenRugCount) console.warn('Clinic rug was not found by name; check the GLB node names.');
         recolorClinicFurniture(model);
         model.updateMatrixWorld(true);
         const box = new THREE.Box3().setFromObject(model);
@@ -1366,6 +1712,19 @@ body { background: radial-gradient(ellipse at 50% 0%, #fffcf7 0%, #f3e8d5 75%, #
         model.scale.setScalar(scale);
         model.position.set(-center.x * scale, -box.min.y * scale, -center.z * scale - H * 0.78);
         model.updateMatrixWorld(true);
+        centerClinicRug(model);
+        model.traverse(object => {
+          if (!object.isMesh) return;
+          let hierarchy = '';
+          for (let node = object; node && node !== model; node = node.parent) {
+            hierarchy += ' ' + (node.name || '').toLowerCase();
+          }
+          const structural = /floor|ground|wall|ceiling|window|glass|rug|carpet|floor.mat/.test(hierarchy);
+          const materials = Array.isArray(object.material) ? object.material : [object.material];
+          object.castShadow = !structural && !materials.some(m => m?.transparent && m.opacity < .5);
+          object.receiveShadow = false;
+        });
+        renderer.shadowMap.needsUpdate = true;
       } catch (error) {
         console.warn('Hospital background could not load; human viewer remains usable.', error);
       }
@@ -1546,6 +1905,8 @@ body { background: radial-gradient(ellipse at 50% 0%, #fffcf7 0%, #f3e8d5 75%, #
     
         geometry.setAttribute('bodyCoord', new THREE.BufferAttribute(coords, 4));
         object.material = makeSkinMaterial();
+        object.castShadow = true;
+        object.receiveShadow = false;
         object.frustumCulled = false;
       });
       // Do not focus until the breathing skeleton has settled.
@@ -1734,7 +2095,7 @@ body { background: radial-gradient(ellipse at 50% 0%, #fffcf7 0%, #f3e8d5 75%, #
       cameraGoal.set(
         center.x,
         bounds.min.y + size.y * 0.54,
-        center.z + FRONT_DIRECTION * size.y * 1.85
+        center.z + FRONT_DIRECTION * size.y * Math.max(2.05, (size.x / Math.max(size.y, 0.001)) / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * Math.max(camera.aspect, 0.1)) * 1.15)
       );
       beginCameraTransition(instant);
       desiredBodyYaw = Math.round(bodyRoot.rotation.y / (2 * Math.PI)) * 2 * Math.PI;
@@ -1760,6 +2121,78 @@ body { background: radial-gradient(ellipse at 50% 0%, #fffcf7 0%, #f3e8d5 75%, #
     let demoTemperature = DEMO_CONFIG.ambientCelsius;
     let demoTimer = null;
     let demoLastTick = 0;
+
+
+    // Local demo history, independent of therapy reference files.
+    const HISTORY_KEY = 'fahrencool-demo-history-v1';
+    let historyRecords = [];
+    let historyStorageError = false;
+    try {
+      const saved = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+      if (Array.isArray(saved)) historyRecords = saved.filter(record => record && typeof record === 'object');
+    } catch (error) { historyStorageError = true; console.warn('Session history unavailable:', error); }
+    let activeHistory = null;
+    function persistHistory() {
+      try { localStorage.setItem(HISTORY_KEY, JSON.stringify(historyRecords)); historyStorageError = false; }
+      catch (error) { historyStorageError = true; console.warn('Unable to save session history:', error); }
+    }
+    function beginHistory() {
+      activeHistory = {
+        started: new Date().toISOString(), preset: selected.name,
+        region: selected.bodyPart, condition: selected.condition, mode: selected.mode,
+        presetTemperature: selected.temperature, presetDuration: selected.duration,
+        initialTarget: Number($('tempSlider').value), initialDuration: Number($('durationSlider').value),
+        initialWater: demoTemperature, minWater: demoTemperature, maxWater: demoTemperature,
+        adjustments: 0
+      };
+    }
+    function recordHistory(status) {
+      if (!activeHistory) return;
+      const record = { ...activeHistory, status, ended: new Date().toISOString(),
+        finalTarget: Number($('tempSlider').value), finalDuration: Number($('durationSlider').value),
+        elapsed: demoSecondsElapsed, finalWater: demoTemperature, notes: $('sessionNotes').value.trim() };
+      activeHistory = null;
+      historyRecords.unshift(record);
+      persistHistory();
+      $('sessionNotes').value = '';
+      if (!$('historyBackdrop').hidden) renderHistory();
+    }
+    const historyDate = value => { const date = new Date(value); return Number.isNaN(date.getTime()) ? '—' : date.toLocaleString(); };
+    const historyTemp = value => Number.isFinite(value) ? value.toFixed(1) + ' °C' : '—';
+    function renderHistory() {
+      const list = $('historyList'); list.replaceChildren();
+      $('historyCount').textContent = `${historyRecords.length} saved session${historyRecords.length === 1 ? '' : 's'}`;
+      $('historyClear').disabled = !historyRecords.length;
+      $('historyNotice').textContent = historyStorageError ? 'Browser storage unavailable. Records may disappear on refresh.' : 'Saved on this browser and website only.';
+      if (!historyRecords.length) { const p = document.createElement('p'); p.className = 'history-empty'; p.textContent = 'No sessions yet. Start and finish or stop a demo to create a record.'; list.append(p); return; }
+      for (const r of historyRecords) {
+        const card = document.createElement('article'); card.className = 'history-entry';
+        const h = document.createElement('h3'); h.textContent = String(r.preset || 'Therapy session'); card.append(h);
+        const meta = document.createElement('p'); meta.textContent = `${r.mode === 'COOL' ? 'Cooling' : 'Heating'} · ${r.condition || '—'} · ${r.status || '—'}`; card.append(meta);
+        const dl = document.createElement('dl');
+        const fields = [ ['Started',historyDate(r.started)], ['Ended',historyDate(r.ended)], ['Body region',r.region], ['Preset temperature',r.presetTemperature], ['Preset duration',r.presetDuration], ['Target (start → end)',`${historyTemp(r.initialTarget)} → ${historyTemp(r.finalTarget)}`], ['Duration (start → end)',`${r.initialDuration} → ${r.finalDuration} min`], ['Actual demo elapsed',clockText(Number(r.elapsed)||0)], ['Water (start → end)',`${historyTemp(r.initialWater)} → ${historyTemp(r.finalWater)}`], ['Water range (simulated)',`${historyTemp(r.minWater)} – ${historyTemp(r.maxWater)}`], ['Slider adjustments',r.adjustments] ];
+        for (const [label,value] of fields) { const div = document.createElement('div'); const dt = document.createElement('dt'); const dd = document.createElement('dd'); dt.textContent = label; dd.textContent = String(value ?? '—'); div.append(dt,dd); dl.append(div); }
+        card.append(dl); const note = document.createElement('p'); note.className = 'history-note'; note.textContent = `Notes: ${r.notes || 'No notes entered.'}`; card.append(note); list.append(card);
+      }
+    }
+    function closeHistory() { $('historyBackdrop').hidden = true; $('historyBtn').focus(); }
+    $('historyBtn').addEventListener('click', () => { renderHistory(); $('historyBackdrop').hidden = false; $('historyClose').focus(); });
+    $('historyClose').addEventListener('click', closeHistory);
+    $('historyBackdrop').addEventListener('click', event => { if (event.target === $('historyBackdrop')) closeHistory(); });
+    document.addEventListener('keydown', event => {
+      if ($('historyBackdrop').hidden || !$('confirmationBackdrop').hidden) return;
+      if (event.key === 'Escape') { event.preventDefault(); closeHistory(); }
+      if (event.key === 'Tab') {
+        const first = $('historyClose'), last = $('historyClear').disabled ? first : $('historyClear');
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+      }
+    });
+    $('historyClear').addEventListener('click', async () => {
+      if (await askConfirmation({title:'Clear session history?',message:'All locally saved demo sessions and notes will be deleted.',confirmLabel:'Clear history'})) {
+        historyRecords = []; persistHistory(); renderHistory(); $('historyClose').focus();
+      }
+    });
 
     function durationMinutesRange(value) {
       // E.g. "10–15 min" -> [10, 15]. Keep original reference data unchanged.
@@ -1815,12 +2248,14 @@ body { background: radial-gradient(ellipse at 50% 0%, #fffcf7 0%, #f3e8d5 75%, #
       updateDemoDisplay();
     }
 
-    function stopPreview(reason = 'Demo stopped. No physical device was affected.') {
+    function stopPreview(reason = 'Demo stopped. No physical device was affected.', status = 'Stopped') {
+      if (preview) recordHistory(status);
       resetDemoForPreset();
       $('feedback').textContent = reason;
     }
 
     function finishDemo() {
+      if (preview) recordHistory('Completed');
       stopDemoClock();
       preview = false;
       demoSecondsElapsed = demoDurationSeconds;
@@ -1849,6 +2284,7 @@ body { background: radial-gradient(ellipse at 50% 0%, #fffcf7 0%, #f3e8d5 75%, #
       const blend = 1 - Math.exp(-step / DEMO_CONFIG.thermalTimeConstantSeconds);
       demoTemperature += (target - demoTemperature) * blend;
       if (Math.abs(demoTemperature - target) < 0.05) demoTemperature = target;
+      if (activeHistory) { activeHistory.minWater = Math.min(activeHistory.minWater, demoTemperature); activeHistory.maxWater = Math.max(activeHistory.maxWater, demoTemperature); }
       updateDemoDisplay();
       if (demoSecondsElapsed >= demoDurationSeconds) finishDemo();
     }
@@ -1857,6 +2293,7 @@ body { background: radial-gradient(ellipse at 50% 0%, #fffcf7 0%, #f3e8d5 75%, #
       if (!selected || preview) return;
       resetDemoForPreset();
       preview = true;
+      beginHistory();
       demoLastTick = performance.now();
       $('startBtn').disabled = true;
       $('stopBtn').disabled = false;
@@ -1916,6 +2353,7 @@ body { background: radial-gradient(ellipse at 50% 0%, #fffcf7 0%, #f3e8d5 75%, #
     }
 
     async function selectPreset(preset) {
+      if (preview && selected === preset) return;
       if (preview && selected !== preset) {
         const confirmed = await askConfirmation({
           title: 'Switch therapy preset?',
@@ -1923,7 +2361,7 @@ body { background: radial-gradient(ellipse at 50% 0%, #fffcf7 0%, #f3e8d5 75%, #
           confirmLabel: 'Switch preset'
         });
         if (!confirmed) return;
-        stopPreview();
+        stopPreview('Demo stopped because the preset changed.', 'Preset switched');
       }
       selected = preset;
       $('selectedName').textContent = preset.name;
@@ -1986,10 +2424,12 @@ body { background: radial-gradient(ellipse at 50% 0%, #fffcf7 0%, #f3e8d5 75%, #
     });
     
     $('tempSlider').addEventListener('input', () => {
+      if (activeHistory) activeHistory.adjustments++;
       updateTemperature();
       if (preview) $('feedback').textContent = 'Target adjusted. Simulated water temperature will gradually follow.';
     });
     $('durationSlider').addEventListener('input', () => {
+      if (activeHistory) activeHistory.adjustments++;
       updateDuration();
       if (preview) $('feedback').textContent = 'Session duration updated. Countdown adjusted.';
     });
@@ -2004,6 +2444,7 @@ body { background: radial-gradient(ellipse at 50% 0%, #fffcf7 0%, #f3e8d5 75%, #
       });
       if (confirmed) stopPreview();
     });
+    window.addEventListener('pagehide', () => { if (preview) stopPreview('Demo interrupted by navigation.', 'Interrupted'); });
     $('startBtn').disabled = true;
     if (presets.length) selectPreset(presets[0]);
     document.addEventListener('visibilitychange', () => {
@@ -2109,6 +2550,7 @@ body { background: radial-gradient(ellipse at 50% 0%, #fffcf7 0%, #f3e8d5 75%, #
 
     // Render continuously for the breathing skeleton, but cap mobile rendering
     // to approximately 30 fps. Pause completely while the tab is hidden.
+    let lastShadowFrame = -Infinity;
     let lastFrame = 0;
     let elapsed = 0;
     function animate(timestamp) {
@@ -2139,6 +2581,10 @@ body { background: radial-gradient(ellipse at 50% 0%, #fffcf7 0%, #f3e8d5 75%, #
         bodyRoot.rotation.y += (desiredBodyYaw - bodyRoot.rotation.y) * turnBlend;
       }
       animateClinic(dt);
+      if (!mobile.matches || timestamp - lastShadowFrame >= 120) {
+        renderer.shadowMap.needsUpdate = true;
+        lastShadowFrame = timestamp;
+      }
       controls.update();
       renderer.render(scene, camera);
     }
@@ -2154,6 +2600,7 @@ body { background: radial-gradient(ellipse at 50% 0%, #fffcf7 0%, #f3e8d5 75%, #
         }
         resizeViewer();
         controls.update();
+        renderer.shadowMap.needsUpdate = true;
         renderer.render(scene, camera);
         await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
       } catch (error) {
