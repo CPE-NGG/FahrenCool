@@ -5,7 +5,7 @@
   <meta content="width=device-width,initial-scale=1" name="viewport"/>
   <meta content="#f3e8d5" name="theme-color"/>
   <title>
-   FahrenCool | Therapy Demo Dashboard
+   FahrenCool | Therapy Dashboard
   </title>
   <link href="./favicon.ico" rel="icon" type="image/x-icon"/>
   <style>
@@ -17,7 +17,6 @@
     --line:#e1e8f5;
     --bg:#f6f9ff;
     --shadow:0 14px 36px #1b437014}
-
 
 * {
     box-sizing:border-box}
@@ -451,7 +450,6 @@ p {
     color:#8899b4;
     margin-top:23px}
 
-
 /* Keep all dashboard cards naturally sized. Only the therapy list scrolls. */
 @media (min-width:1121px) {
   .layout { align-items: start; }
@@ -645,7 +643,6 @@ p {
   }
 }
 
-
 #modelLoading {
   background: radial-gradient(ellipse at 48% 42%, #fffcf7 0%, #f3e8d5 62%, #e7efff 100%);
 }
@@ -741,7 +738,6 @@ html:has(#modelLoading:not(.hidden)) { overflow: hidden; }
   .fc-modal { padding: 22px; }
   .fc-modal-actions { flex-direction: column-reverse; }
 }
-
 
 /* Dashboard theme synchronized with bodyChart.html.
    Layout, scroll limits, loading animation and application logic stay intact. */
@@ -873,7 +869,6 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
   .bottomlink { flex-wrap: wrap; }
 }
 
-
 /* Full-screen startup: the loader is a direct child of body, not a glass card. */
 body > #modelLoading {
   position: fixed;
@@ -926,7 +921,6 @@ body { background: radial-gradient(ellipse at 50% 0%, #fffcf7 0%, #f3e8d5 75%, #
 /* Preserve the mode-dependent summary and the original orange brand underline. */
 #presetModeSetting[data-mode="HEAT"] { background: #fff4e9; border-color: #f4c4a5; }
 #presetModeSetting[data-mode="COOL"] { background: #e7efff; border-color: #bfd5fa; }
-
 
 /* Unobstructed viewer toolbar and content-driven desktop column alignment. */
 .viewerstatus {
@@ -996,7 +990,6 @@ body { background: radial-gradient(ellipse at 50% 0%, #fffcf7 0%, #f3e8d5 75%, #
   .viewerstatus { padding: 8px 12px; }
 }
 
-
 /* Fill the existing configuration gap without setting a new column height. */
 .session-notes {
   margin-top: 16px;
@@ -1035,7 +1028,6 @@ body { background: radial-gradient(ellipse at 50% 0%, #fffcf7 0%, #f3e8d5 75%, #
   .session-notes textarea { flex: 1 1 72px; }
 }
 
-
 /* Space between the header and dashboard after removing the welcome section. */
 .shell > .layout { margin-top: 20px; }
 
@@ -1060,6 +1052,18 @@ body { background: radial-gradient(ellipse at 50% 0%, #fffcf7 0%, #f3e8d5 75%, #
 .history-footer small { color:var(--muted); }
 #historyBackdrop { z-index:99998; }
 
+/* Inline preparation loader keeps Stop Session and all controls accessible. */
+.thermal-preparation { display:flex; align-items:center; gap:10px; padding:12px; margin-top:12px; border:1px solid #bfd5fa; border-radius:12px; background:#e7efff; color:#19429e; flex-wrap:wrap; }
+.thermal-preparation[hidden] { display:none !important; }
+.thermal-preparation[data-mode="HEAT"] { background:#fff4e9; border-color:#f4c4a5; color:#a84313; }
+.thermal-preparation > div:nth-child(2) { flex:1; min-width:120px; }
+.thermal-preparation span { display:block; font-size:11px; margin-top:4px; color:var(--muted); }
+.thermal-spinner { width:23px; height:23px; flex:none; border:3px solid currentColor; border-right-color:transparent; border-radius:50%; animation:spin .9s linear infinite; }
+#thermalValues { font-variant-numeric:tabular-nums; font-size:12px; white-space:nowrap; }
+
+/* Compact icon controls; retain accessible labels and keyboard focus. */
+#historyBtn, #historyClose { display:inline-grid; place-items:center; width:34px; height:34px; padding:0; flex-shrink:0; }
+#historyBtn svg, #historyClose svg { display:block; }
 </style>
   <script type="importmap">
    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}
@@ -1130,7 +1134,7 @@ body { background: radial-gradient(ellipse at 50% 0%, #fffcf7 0%, #f3e8d5 75%, #
     <div>
      <a class="brand" href="./index.html"><span class="brand-fahren">FAHREN</span><span class="brand-cool">COOL</span></a>
      <div class="subbrand">
-      THERAPY COMMAND CENTER
+      THERAPY DASHBOARD
      </div>
     </div>
    </header>
@@ -1172,18 +1176,20 @@ body { background: radial-gradient(ellipse at 50% 0%, #fffcf7 0%, #f3e8d5 75%, #
        </div>
        <div id="scene">
        </div>
-
-
-
       </div>
      </div>
      <div class="card">
       <h2>
-       Demo Session Readings
+       Session Readings
       </h2>
       <p class="small">
-       Simulated values only — no sensors or therapy hardware connected.
+       Simulated values only.
       </p>
+      <div id="thermalPreparation" class="thermal-preparation" hidden role="status" aria-live="polite">
+        <div class="thermal-spinner" aria-hidden="true"></div>
+        <div><strong id="thermalTitle">Preparing water…</strong><span>The therapy countdown is on hold until the target is stable.</span></div>
+        <strong id="thermalValues"></strong>
+      </div>
       <div class="readings">
        <div class="reading">
         <span>
@@ -1284,16 +1290,16 @@ body { background: radial-gradient(ellipse at 50% 0%, #fffcf7 0%, #f3e8d5 75%, #
        </div>
       </div>
       <section class="session-notes" aria-labelledby="sessionNotesTitle">
-        <div class="notes-heading"><label id="sessionNotesTitle" for="sessionNotes">Session notes</label><button class="history-button" id="historyBtn" type="button" aria-haspopup="dialog">History</button></div>
-        <p>Optional observations for this demo session.</p>
+        <div class="notes-heading"><label id="sessionNotesTitle" for="sessionNotes">Session notes</label><button class="history-button" id="historyBtn" type="button" aria-haspopup="dialog" aria-label="Session history" title="Session history"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 1 2.64 6.36M3 3v9h9"/><path d="M12 7v5l3 2"/></svg></button></div>
+        <p>Optional session observations.</p>
         <textarea id="sessionNotes" placeholder="Add session observations here…" aria-describedby="sessionNotesHelp"></textarea>
-        <small id="sessionNotesHelp">Notes are saved locally when a demo ends. Avoid entering identifying information.</small>
+        <small id="sessionNotesHelp">Notes are saved locally when the session ends. Avoid entering identifying information.</small>
       </section>
       <div class="demo-controls">
         <div class="demo-actions">
-          <button class="btn" id="startBtn" type="button">Start Demo</button>
+          <button class="btn" id="startBtn" type="button">Start Session</button>
         </div>
-        <button class="btn secondary" disabled id="stopBtn" type="button">Stop Demo</button>
+        <button class="btn secondary" disabled id="stopBtn" type="button">Stop Session</button>
       </div>
       <p class="feedback" id="feedback" role="status">
       </p>
@@ -1314,7 +1320,7 @@ body { background: radial-gradient(ellipse at 50% 0%, #fffcf7 0%, #f3e8d5 75%, #
     </a>
    </section>
    <footer class="foot">
-    FAHRENCOOL
+    © 2026 FahrenCool Research Team
    </footer>
   </div>
 
@@ -1322,7 +1328,7 @@ body { background: radial-gradient(ellipse at 50% 0%, #fffcf7 0%, #f3e8d5 75%, #
     <div class="fc-modal" role="dialog" aria-modal="true" aria-labelledby="confirmationTitle" aria-describedby="confirmationMessage">
       <div class="fc-modal-symbol" aria-hidden="true">!</div>
       <h2 id="confirmationTitle">Switch therapy preset?</h2>
-      <p id="confirmationMessage">The current demo will stop if you switch presets.</p>
+      <p id="confirmationMessage">The current session will stop if you switch presets.</p>
       <div class="fc-modal-actions">
         <button class="fc-modal-cancel" id="confirmationCancel" type="button">Keep current</button>
         <button class="fc-modal-confirm" id="confirmationAccept" type="button">Switch preset</button>
@@ -1331,8 +1337,8 @@ body { background: radial-gradient(ellipse at 50% 0%, #fffcf7 0%, #f3e8d5 75%, #
   </div>
   <div class="fc-modal-backdrop" id="historyBackdrop" hidden>
     <section class="fc-modal history-dialog" role="dialog" aria-modal="true" aria-labelledby="historyTitle">
-      <div class="history-heading"><h2 id="historyTitle">Session History</h2><button class="history-button" id="historyClose" type="button">Close ×</button></div>
-      <p>Simulated demo sessions only — not clinical measurements.</p>
+      <div class="history-heading"><h2 id="historyTitle">Session History</h2><button class="history-button" id="historyClose" type="button" aria-label="Close session history" title="Close session history"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+      <p>Simulation records — not clinical measurements.</p>
       <div id="historyList" class="history-list"></div>
       <div class="history-footer"><small id="historyCount"></small><button class="history-button" id="historyClear" type="button">Clear history</button></div>
       <p id="historyNotice" role="status"></p>
@@ -1347,6 +1353,7 @@ body { background: radial-gradient(ellipse at 50% 0%, #fffcf7 0%, #f3e8d5 75%, #
     import { THERAPY_PRESETS } from './data/therapyPresets.js';
     import { FRONT_DIRECTION, SKIN_HEX, CLINIC_MODEL_URL, RUG_NAME } from './config/modelConfig.js';
     import { HUMAN_SHADOW, CLINIC_SHADOW } from './config/lightingConfig.js';
+    import { CAMERA_PRESETS } from './config/cameraConfig.js';
     
     // Keep the Body Chart's animated character pipeline, with a lightweight
     // simplified clinic environment for the dashboard.
@@ -1944,28 +1951,6 @@ function configureClinicShadowCamera(H) {
       highlightUniforms.uRegionStrength.value = 0.98;
       highlightColor.set(selected?.mode === 'HEAT' ? 0xff902f : 0x7187d9);
     }
-    
-    // CAMERA FRAMING SETTINGS
-    // Edit these values to center each body region independently.
-    // offsetX: horizontal target adjustment (model-width units)
-    // offsetY: vertical target adjustment (model-height units)
-    // distance: camera distance (model-height units); smaller = closer
-    // cameraX / cameraY: optional camera-only offsets, without moving its target
-    //
-    // Positive X follows the model's world X axis; the apparent direction
-    // reverses when viewing the back.
-    const CAMERA_PRESETS = {
-      neck:      { offsetX: 0.00, offsetY: 0.00, distance: 0.52 },
-      shoulder:  { offsetX: 0.00, offsetY: 0.00, distance: 0.65 },
-      elbow:     { offsetX: 0.00, offsetY: 0.00, distance: 1.10 },
-      thigh:     { offsetX: 0.00, offsetY: 0.00, distance: 0.75 },
-      knee:      { offsetX: 0.00, offsetY: 0.00, distance: 0.60 },
-      upperBack: { offsetX: 0.00, offsetY: 0.00, distance: 0.80 },
-      lowerBack: { offsetX: 0.00, offsetY: 0.00, distance: 0.72 },
-      hip:       { offsetX: 0.00, offsetY: 0.00, distance: 0.72 },
-      calf:      { offsetX: 0.00, offsetY: 0.00, distance: 0.68 },
-      ankle:     { offsetX: 0.00, offsetY: 0.00, distance: 0.60 }
-    };
 
     // Rotate around the body instead of interpolating THROUGH it.
     // The camera keeps a safe radius and a shallow vertical angle.
@@ -2113,9 +2098,13 @@ function configureClinicShadowCamera(H) {
     // Keep simulation parameters here, independent of therapy reference data.
     const DEMO_CONFIG = {
       ambientCelsius: 26,
-      thermalTimeConstantSeconds: 100, // simulated time to approach setpoint
+      preparationRateCelsiusPerSecond: 0.8, // illustrative DEMO rate, not TEC performance
+      stabilizationSeconds: 2, // demo-only stability check
       tickMilliseconds: 200
     };
+    let demoPhase = 'idle';
+    let preparationSeconds = 0;
+    let stableSeconds = 0;
     let demoSecondsElapsed = 0;
     let demoDurationSeconds = 0;
     let demoTemperature = DEMO_CONFIG.ambientCelsius;
@@ -2150,7 +2139,7 @@ function configureClinicShadowCamera(H) {
       if (!activeHistory) return;
       const record = { ...activeHistory, status, ended: new Date().toISOString(),
         finalTarget: Number($('tempSlider').value), finalDuration: Number($('durationSlider').value),
-        elapsed: demoSecondsElapsed, finalWater: demoTemperature, notes: $('sessionNotes').value.trim() };
+        elapsed: demoSecondsElapsed, preparationSeconds, totalDemoSeconds: preparationSeconds + demoSecondsElapsed, finalWater: demoTemperature, notes: $('sessionNotes').value.trim() };
       activeHistory = null;
       historyRecords.unshift(record);
       persistHistory();
@@ -2164,13 +2153,13 @@ function configureClinicShadowCamera(H) {
       $('historyCount').textContent = `${historyRecords.length} saved session${historyRecords.length === 1 ? '' : 's'}`;
       $('historyClear').disabled = !historyRecords.length;
       $('historyNotice').textContent = historyStorageError ? 'Browser storage unavailable. Records may disappear on refresh.' : 'Saved on this browser and website only.';
-      if (!historyRecords.length) { const p = document.createElement('p'); p.className = 'history-empty'; p.textContent = 'No sessions yet. Start and finish or stop a demo to create a record.'; list.append(p); return; }
+      if (!historyRecords.length) { const p = document.createElement('p'); p.className = 'history-empty'; p.textContent = 'No sessions yet. Complete or stop a session to create a record.'; list.append(p); return; }
       for (const r of historyRecords) {
         const card = document.createElement('article'); card.className = 'history-entry';
         const h = document.createElement('h3'); h.textContent = String(r.preset || 'Therapy session'); card.append(h);
         const meta = document.createElement('p'); meta.textContent = `${r.mode === 'COOL' ? 'Cooling' : 'Heating'} · ${r.condition || '—'} · ${r.status || '—'}`; card.append(meta);
         const dl = document.createElement('dl');
-        const fields = [ ['Started',historyDate(r.started)], ['Ended',historyDate(r.ended)], ['Body region',r.region], ['Preset temperature',r.presetTemperature], ['Preset duration',r.presetDuration], ['Target (start → end)',`${historyTemp(r.initialTarget)} → ${historyTemp(r.finalTarget)}`], ['Duration (start → end)',`${r.initialDuration} → ${r.finalDuration} min`], ['Actual demo elapsed',clockText(Number(r.elapsed)||0)], ['Water (start → end)',`${historyTemp(r.initialWater)} → ${historyTemp(r.finalWater)}`], ['Water range (simulated)',`${historyTemp(r.minWater)} – ${historyTemp(r.maxWater)}`], ['Slider adjustments',r.adjustments] ];
+        const fields = [ ['Started',historyDate(r.started)], ['Ended',historyDate(r.ended)], ['Body region',r.region], ['Preset temperature',r.presetTemperature], ['Preset duration',r.presetDuration], ['Target (start → end)',`${historyTemp(r.initialTarget)} → ${historyTemp(r.finalTarget)}`], ['Duration (start → end)',`${r.initialDuration} → ${r.finalDuration} min`], ['Temperature preparation',Number.isFinite(r.preparationSeconds) ? clockText(r.preparationSeconds) : '—'], ['Therapy elapsed',Number.isFinite(r.preparationSeconds) ? clockText(Number(r.elapsed)||0) : '—'], ['Total session elapsed',clockText(Number(r.totalDemoSeconds ?? r.elapsed)||0)], ['Water (start → end)',`${historyTemp(r.initialWater)} → ${historyTemp(r.finalWater)}`], ['Water range (simulated)',`${historyTemp(r.minWater)} – ${historyTemp(r.maxWater)}`], ['Slider adjustments',r.adjustments] ];
         for (const [label,value] of fields) { const div = document.createElement('div'); const dt = document.createElement('dt'); const dd = document.createElement('dd'); dt.textContent = label; dd.textContent = String(value ?? '—'); div.append(dt,dd); dl.append(div); }
         card.append(dl); const note = document.createElement('p'); note.className = 'history-note'; note.textContent = `Notes: ${r.notes || 'No notes entered.'}`; card.append(note); list.append(card);
       }
@@ -2189,7 +2178,7 @@ function configureClinicShadowCamera(H) {
       }
     });
     $('historyClear').addEventListener('click', async () => {
-      if (await askConfirmation({title:'Clear session history?',message:'All locally saved demo sessions and notes will be deleted.',confirmLabel:'Clear history'})) {
+      if (await askConfirmation({title:'Clear session history?',message:'All locally saved sessions and notes will be deleted.',confirmLabel:'Clear history'})) {
         historyRecords = []; persistHistory(); renderHistory(); $('historyClose').focus();
       }
     });
@@ -2207,7 +2196,7 @@ function configureClinicShadowCamera(H) {
       $('durationValue').textContent = `${minutes} min`;
       demoDurationSeconds = minutes * 60;
       // If changed mid-session, retain elapsed time and recompute remaining time.
-      if (preview && demoSecondsElapsed >= demoDurationSeconds) {
+      if (preview && demoPhase === 'therapy' && demoSecondsElapsed >= demoDurationSeconds) {
         finishDemo();
       } else {
         updateDemoDisplay();
@@ -2224,7 +2213,17 @@ function configureClinicShadowCamera(H) {
       $('waterReading').textContent = `${demoTemperature.toFixed(1)} °C`;
       $('timeReading').textContent = clockText(remaining);
       $('waterReadingLabel').textContent = 'Simulated water temperature';
-      $('timeReadingLabel').textContent = preview ? 'Demo time remaining' : 'Selected preset duration';
+      $('timeReadingLabel').textContent = demoPhase === 'preparing' ? 'Waiting for target temperature' : demoPhase === 'therapy' ? 'Therapy time remaining' : demoPhase === 'complete' ? 'Session complete' : 'Selected preset duration';
+      const preparing = preview && demoPhase === 'preparing';
+      $('thermalPreparation').hidden = !preparing;
+      if (preparing) {
+        const target = Number($('tempSlider').value);
+        const difference = target - demoTemperature;
+        const direction = Math.abs(difference) < 0.00001 ? 'Stabilizing temperature' : difference < 0 ? 'Cooling water' : 'Heating water';
+        $('thermalPreparation').dataset.mode = selected.mode;
+        $('thermalTitle').textContent = direction + '…';
+        $('thermalValues').textContent = `${demoTemperature.toFixed(1)} °C → ${target.toFixed(1)} °C`;
+      }
     }
 
     function stopDemoClock() {
@@ -2237,10 +2236,13 @@ function configureClinicShadowCamera(H) {
     function resetDemoForPreset() {
       stopDemoClock();
       preview = false;
+      demoPhase = 'idle';
+      preparationSeconds = 0;
+      stableSeconds = 0;
       demoSecondsElapsed = 0;
       demoDurationSeconds = selected ? Number($('durationSlider').value) * 60 : 0;
       demoTemperature = DEMO_CONFIG.ambientCelsius;
-      $('startBtn').textContent = 'Start Demo';
+      $('startBtn').textContent = 'Start Session';
       $('startBtn').disabled = !selected;
       $('stopBtn').disabled = true;
       $('tempSlider').disabled = !selected;
@@ -2248,7 +2250,7 @@ function configureClinicShadowCamera(H) {
       updateDemoDisplay();
     }
 
-    function stopPreview(reason = 'Demo stopped. No physical device was affected.', status = 'Stopped') {
+    function stopPreview(reason = 'Session stopped. No physical device was affected.', status = 'Stopped') {
       if (preview) recordHistory(status);
       resetDemoForPreset();
       $('feedback').textContent = reason;
@@ -2258,48 +2260,69 @@ function configureClinicShadowCamera(H) {
       if (preview) recordHistory('Completed');
       stopDemoClock();
       preview = false;
+      demoPhase = 'complete';
       demoSecondsElapsed = demoDurationSeconds;
-      $('startBtn').textContent = 'Restart Demo';
+      $('startBtn').textContent = 'Restart Session';
       $('startBtn').disabled = false;
       $('stopBtn').disabled = true;
       $('tempSlider').disabled = false;
       $('durationSlider').disabled = false;
-      $('feedback').textContent = 'Demo finished. Simulated values only — no hardware was controlled.';
+      $('feedback').textContent = 'Session completed. Simulated values only — no hardware was controlled.';
       updateDemoDisplay();
     }
 
     function tickDemo() {
       if (!preview || !selected) return;
       const now = performance.now();
-      const elapsedRealSeconds = Math.min((now - demoLastTick) / 1000, 2);
+      const dt = Math.max(0, Math.min((now - demoLastTick) / 1000, 2));
       demoLastTick = now;
-      const simulatedDelta = elapsedRealSeconds; // Real-time simulation only
-      const remaining = Math.max(0, demoDurationSeconds - demoSecondsElapsed);
-      const step = Math.min(simulatedDelta, remaining);
-      demoSecondsElapsed += step;
-
-      // Exponential thermal response: approaches the user-selected target
-      // smoothly without ever instantly jumping to it.
+      if (document.hidden) return;
       const target = Number($('tempSlider').value);
-      const blend = 1 - Math.exp(-step / DEMO_CONFIG.thermalTimeConstantSeconds);
-      demoTemperature += (target - demoTemperature) * blend;
-      if (Math.abs(demoTemperature - target) < 0.05) demoTemperature = target;
-      if (activeHistory) { activeHistory.minWater = Math.min(activeHistory.minWater, demoTemperature); activeHistory.maxWater = Math.max(activeHistory.maxWater, demoTemperature); }
+
+      if (demoPhase === 'preparing') {
+        // A bounded ramp reaches the simulated setpoint without overshoot.
+        const difference = target - demoTemperature;
+        const timeToTarget = Math.abs(difference) / DEMO_CONFIG.preparationRateCelsiusPerSecond;
+        const rampTime = Math.min(dt, timeToTarget);
+        demoTemperature += Math.sign(difference) * rampTime * DEMO_CONFIG.preparationRateCelsiusPerSecond;
+        if (dt >= timeToTarget) {
+          demoTemperature = target;
+          stableSeconds += dt - rampTime;
+        } else {
+          stableSeconds = 0;
+        }
+        preparationSeconds += dt;
+        if (stableSeconds >= DEMO_CONFIG.stabilizationSeconds) {
+          demoPhase = 'therapy';
+          $('feedback').textContent = 'Target reached. Timed session running.';
+          $('startBtn').textContent = 'Session running';
+        }
+      } else if (demoPhase === 'therapy') {
+        // Ideal simulated regulation only. Never substitute this for sensor data.
+        demoTemperature = target;
+        demoSecondsElapsed = Math.min(demoDurationSeconds, demoSecondsElapsed + dt);
+      }
+      if (activeHistory) {
+        activeHistory.minWater = Math.min(activeHistory.minWater, demoTemperature);
+        activeHistory.maxWater = Math.max(activeHistory.maxWater, demoTemperature);
+      }
       updateDemoDisplay();
-      if (demoSecondsElapsed >= demoDurationSeconds) finishDemo();
+      if (demoPhase === 'therapy' && demoSecondsElapsed >= demoDurationSeconds) finishDemo();
     }
 
     function startDemo() {
       if (!selected || preview) return;
       resetDemoForPreset();
       preview = true;
+      demoPhase = 'preparing';
       beginHistory();
       demoLastTick = performance.now();
       $('startBtn').disabled = true;
+      $('startBtn').textContent = 'Preparing water…';
       $('stopBtn').disabled = false;
-      $('tempSlider').disabled = false; // allows target changes during demo
-      $('durationSlider').disabled = false; // allows duration changes during demo
-      $('feedback').textContent = 'Demo running: simulated temperature and countdown. No device is connected.';
+      $('tempSlider').disabled = false;
+      $('durationSlider').disabled = false;
+      $('feedback').textContent = 'Preparing water. The timer begins after the simulated target stabilizes.';
       demoTimer = setInterval(tickDemo, DEMO_CONFIG.tickMilliseconds);
       updateDemoDisplay();
     }
@@ -2357,11 +2380,11 @@ function configureClinicShadowCamera(H) {
       if (preview && selected !== preset) {
         const confirmed = await askConfirmation({
           title: 'Switch therapy preset?',
-          message: `Your current demo will stop. Switch to “${preset.name}”?`,
+          message: `Your current session will stop. Switch to “${preset.name}”?`,
           confirmLabel: 'Switch preset'
         });
         if (!confirmed) return;
-        stopPreview('Demo stopped because the preset changed.', 'Preset switched');
+        stopPreview('Session stopped because the preset changed.', 'Preset switched');
       }
       selected = preset;
       $('selectedName').textContent = preset.name;
@@ -2401,7 +2424,7 @@ function configureClinicShadowCamera(H) {
       if (human && mixer) focusRegion(preset.region);
       resetDemoForPreset();
       updateDuration();
-      $('feedback').textContent = 'Preset ready. Start the demo to simulate temperature and time.';
+      $('feedback').textContent = 'Preset ready. Start the session to prepare the water.';
     }
     
     const list = $('presetList');
@@ -2426,25 +2449,32 @@ function configureClinicShadowCamera(H) {
     $('tempSlider').addEventListener('input', () => {
       if (activeHistory) activeHistory.adjustments++;
       updateTemperature();
-      if (preview) $('feedback').textContent = 'Target adjusted. Simulated water temperature will gradually follow.';
+      if (preview) {
+        demoPhase = 'preparing';
+        stableSeconds = 0;
+        demoLastTick = performance.now();
+        $('startBtn').textContent = 'Preparing water…';
+        $('feedback').textContent = 'Target adjusted. Countdown held until the new target stabilizes.';
+        updateDemoDisplay();
+      }
     });
     $('durationSlider').addEventListener('input', () => {
       if (activeHistory) activeHistory.adjustments++;
       updateDuration();
-      if (preview) $('feedback').textContent = 'Session duration updated. Countdown adjusted.';
+      if (preview) $('feedback').textContent = demoPhase === 'preparing' ? 'Duration updated. Countdown held during preparation.' : 'Session duration updated. Countdown adjusted.';
     });
     $('resetView').addEventListener('click', () => resetView());
     $('startBtn').addEventListener('click', startDemo);
     $('stopBtn').addEventListener('click', async () => {
       if (!preview) return;
       const confirmed = await askConfirmation({
-        title: 'Stop demo session?',
+        title: 'Stop session?',
         message: 'The current timer and simulated temperature will reset.',
-        confirmLabel: 'Stop demo'
+        confirmLabel: 'Stop session'
       });
       if (confirmed) stopPreview();
     });
-    window.addEventListener('pagehide', () => { if (preview) stopPreview('Demo interrupted by navigation.', 'Interrupted'); });
+    window.addEventListener('pagehide', () => { if (preview) stopPreview('Session interrupted by navigation.', 'Interrupted'); });
     $('startBtn').disabled = true;
     if (presets.length) selectPreset(presets[0]);
     document.addEventListener('visibilitychange', () => {
