@@ -1,12 +1,6 @@
 export const BODY_FACTS = {
-  neck:
-    "The neck contains seven cervical vertebrae that support the head. Muscles around the cervical spine help with turning, bending, and stabilizing the head.",
-
   shoulder:
     "The shoulder is one of the body's most mobile joints. Its rotator cuff muscles help stabilize the joint during lifting, reaching, and rotation.",
-
-  elbow:
-    "The elbow connects the upper arm and forearm. It allows the arm to bend and straighten, while nearby joints help rotate the forearm.",
 
   thigh:
     "The thigh contains the quadriceps at the front and hamstrings at the back. These powerful muscles help move the hip and knee during walking, running, and jumping.",

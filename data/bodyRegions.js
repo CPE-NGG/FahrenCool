@@ -1,16 +1,4 @@
 export const REGIONS = {
-
-  neck: {
-    name: "Neck",
-    x: 0,
-    y: 0.865,
-    rx: 0.15,
-    ry: 0.04,
-    both: false,
-    surface: "back",
-    view: "back"
-  },
-
   shoulder: {
     name: "Shoulder",
     x: 0.56,
@@ -20,17 +8,6 @@ export const REGIONS = {
     both: true,
     surface: "both",
     view: "front"
-  },
-
-  elbow: {
-    name: "Elbow",
-    x: 0.70,
-    y: 0.642,
-    rx: 0.12,
-    ry: 0.030,
-    both: true,
-    surface: "back",
-    view: "back"
   },
 
   thigh: {

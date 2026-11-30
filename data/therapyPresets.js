@@ -1,25 +1,4 @@
 export const THERAPY_PRESETS = [
-
-  // Neck
-  {
-    bodyPart: "neck",
-    name: "Neck Muscle Pain",
-    guidanceName: "Muscle Pain",
-    condition: "Acute",
-    mode: "COOL",
-    temperature: "15–20°C",
-    duration: "10–15 min"
-  },
-  {
-    bodyPart: "neck",
-    name: "Neck Muscle Spasms",
-    guidanceName: "Muscle Spasm",
-    condition: "Chronic",
-    mode: "HEAT",
-    temperature: "38–40°C",
-    duration: "15–20 min"
-  },
-
   // Shoulder
   {
     bodyPart: "shoulder",
@@ -39,18 +18,7 @@ export const THERAPY_PRESETS = [
     temperature: "38–42°C",
     duration: "15–20 min"
   },
-
-  // Elbow
-  {
-    bodyPart: "elbow",
-    name: "Elbow Tendinitis Flare-Up",
-    guidanceName: "Tendinitis Flare-Up",
-    condition: "Acute",
-    mode: "COOL",
-    temperature: "15–20°C",
-    duration: "10–15 min"
-  },
-
+  
   // Thigh
   {
     bodyPart: "thigh",

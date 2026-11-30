@@ -1,16 +1,4 @@
 export const BODY_THERAPY_GUIDANCE = {
-
-  // Neck
-  "neck|Muscle Pain|Acute|COOL": {
-    why: "Cooling may temporarily ease muscular pain at the back of the neck when it follows a minor recent strain or overuse. Cooling is for short-term symptom relief and does not establish the cause of the pain.",
-    safety: "Apply only to the appropriate muscular area at the back of the neck, avoiding the front and sides of the neck. Protect the skin from excessive cold and avoid prolonged exposure. Neck pain following significant trauma, or accompanied by severe headache, dizziness, numbness, or arm weakness, requires medical evaluation."
-  },
-
-  "neck|Muscle Spasm|Chronic|HEAT": {
-    why: "Gentle superficial warmth may temporarily ease persistent neck muscle spasm and stiffness, including tension in the upper trapezius and cervical paraspinal muscles, making comfortable movement easier.",
-    safety: "Avoid applying heat directly to the front and sides of the neck or over areas with reduced sensation. Do not use excessive heat or fall asleep during application. Persistent neck pain, radiating arm pain, worsening numbness, or weakness should be evaluated by a healthcare professional."
-  },
-
   // Shoulder
   "shoulder|Muscle Strain|Acute|COOL": {
     why: "Cooling may temporarily reduce pain associated with a recent shoulder muscle strain. It can help make the affected area more comfortable while the injury is being assessed and managed.",
@@ -20,12 +8,6 @@ export const BODY_THERAPY_GUIDANCE = {
   "shoulder|Stiffness / Tightness|Chronic|HEAT": {
     why: "Superficial warmth may help relax tense shoulder muscles and temporarily reduce stiffness, making gentle shoulder movements more comfortable.",
     safety: "Avoid heating a shoulder that is acutely swollen, unusually hot, or affected by an unexplained injury. Check skin sensation before application, and avoid excessive temperatures or prolonged exposure."
-  },
-
-  // Elbow
-  "elbow|Tendinitis Flare-Up|Acute|COOL": {
-    why: "Cooling may provide short-term pain relief during a flare-up of irritation involving tendons around the elbow. It may help ease discomfort following repetitive gripping, lifting, or forearm movements.",
-    safety: "Avoid placing excessive cold directly over the ulnar nerve near the inner elbow, commonly called the funny bone. Persistent weakness, numbness in the fingers, or worsening pain should be evaluated by a healthcare professional."
   },
 
   // Thigh
