@@ -1316,7 +1316,7 @@ body { background: radial-gradient(ellipse at 50% 0%, #fffcf7 0%, #f3e8d5 75%, #
       </section>
       <div class="demo-controls">
         <div class="demo-actions">
-          <button class="btn" id="startBtn" type="button">Start Session</button>
+          <button class="btn" id="startBtn" type="button" disabled>Start Session</button>
         </div>
         <button class="btn secondary" disabled id="stopBtn" type="button">Stop Session</button>
       </div>
@@ -2230,9 +2230,9 @@ function configureClinicShadowCamera(H) {
       $('padReading').textContent = `${padTemperature.toFixed(1)} °C`;
       $('levelReading').textContent = `${waterLevel.toFixed(0)}%`;
       $('levelGauge').value = waterLevel;
-      $('timeReading').textContent = clockText(remaining);
+      $('timeReading').textContent = selected ? clockText(remaining) : '—:—';
       $('waterReadingLabel').textContent = 'Simulated water temperature';
-      $('timeReadingLabel').textContent = demoPhase === 'preparing' ? 'Waiting for target temperature' : demoPhase === 'therapy' ? 'Therapy time remaining' : demoPhase === 'complete' ? 'Session complete' : 'Selected preset duration';
+      $('timeReadingLabel').textContent = !selected ? 'Select a preset to begin' : demoPhase === 'preparing' ? 'Waiting for target temperature' : demoPhase === 'therapy' ? 'Therapy time remaining' : demoPhase === 'complete' ? 'Session complete' : 'Selected preset duration';
       const preparing = preview && demoPhase === 'preparing';
       $('thermalPreparation').hidden = !preparing;
       if (preparing) {
@@ -2446,7 +2446,7 @@ function configureClinicShadowCamera(H) {
         button.classList.toggle('active', active);
         button.setAttribute('aria-pressed', String(active));
       });
-      if (human && mixer) focusRegion(preset.region);
+      if (human && bounds) focusRegion(preset.region);
       resetDemoForPreset();
       updateDuration();
       $('feedback').textContent = 'Preset ready. Start the session to prepare the water.';
@@ -2458,6 +2458,7 @@ function configureClinicShadowCamera(H) {
       button.type = 'button';
       button.className = 'preset';
       button.dataset.id = preset.id;
+      button.setAttribute('aria-pressed', 'false');
       button.innerHTML = `
         <span><strong></strong><small></small></span>
         <span class="tag ${preset.mode === 'COOL' ? 'cool' : 'heat'}">
@@ -2501,7 +2502,9 @@ function configureClinicShadowCamera(H) {
     });
     window.addEventListener('pagehide', () => { if (preview) stopPreview('Session interrupted by navigation.', 'Interrupted'); });
     $('startBtn').disabled = true;
-    if (presets.length) selectPreset(presets[0]);
+    // Start without a selected preset
+    resetDemoForPreset();
+    $('feedback').textContent = 'Select a therapy preset to begin.';
     document.addEventListener('visibilitychange', () => {
       // Do not skip minutes of demo time while the tab is hidden.
       demoLastTick = performance.now();
@@ -2568,7 +2571,8 @@ function configureClinicShadowCamera(H) {
         // Reset to full body AFTER the animation has settled.
         resetView(true);
 
-        $('viewerText').textContent = 'Model ready · Select a preset to focus';
+        if (selected) focusRegion(selected.region);
+        else $('viewerText').textContent = 'Model ready · Select a preset to focus';
         return true;
       } catch (error) {
         console.error('FahrenCool 3D load error:', error);
