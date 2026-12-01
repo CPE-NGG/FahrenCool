@@ -450,7 +450,7 @@ p {
     color:#8899b4;
     margin-top:23px}
 
-/* Keep all dashboard cards naturally sized. Only the therapy list scrolls. */
+/* Keep all dashboard cards naturally sized */
 @media (min-width:1121px) {
   .layout { align-items: start; }
   .layout > aside.card { display: block; height: auto; overflow: visible; }
@@ -524,7 +524,7 @@ p {
     animation:none}
 }
   
-/* Loading screen CSS from bodyChart.html; scoped to the full-screen dashboard overlay. */
+/* Loading screen CSS from bodyChart.html; scoped to the full-screen dashboard overlay */
 #modelLoading {
   font-family: Arial, sans-serif;
   font-size: 14px;
@@ -577,7 +577,7 @@ p {
   fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;
-  /* Align the loop to the visual center of the pad. */
+  /* Align the loop to the visual center of the pad */
   transform: translate(-1.5px, -0.5px);
 }
 
@@ -676,15 +676,14 @@ html:has(#modelLoading:not(.hidden)) { overflow: hidden; }
   }
 }
 
-/* Mobile loading: avoid costly SVG filter and simultaneous float effects.
-   The water-flow animation remains active and seamless. */
+/* Mobile loading: avoid costly SVG filter and simultaneous float effects */
 @media (max-width: 767px) {
   .fc-pad { filter: none !important; animation: none !important; }
   .fc-loader-brand { animation: none !important; }
   .fc-pad-water, .fc-water-shimmer { animation-duration: 1.8s; }
 }
 
-/* Confirmation dialog: fixed to the VIEWPORT, not the page content. */
+/* Confirmation dialog: fixed to the VIEWPORT, not the page content */
 .fc-modal-backdrop {
   position: fixed;
   inset: 0;
@@ -739,8 +738,7 @@ html:has(#modelLoading:not(.hidden)) { overflow: hidden; }
   .fc-modal-actions { flex-direction: column-reverse; }
 }
 
-/* Dashboard theme synchronized with bodyChart.html.
-   Layout, scroll limits, loading animation and application logic stay intact. */
+/* Dashboard theme synchronized with bodyChart.html */
 :root {
   --royal-blue: #2454c6;
   --cool-blue: #2454c6;
@@ -869,7 +867,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
   .bottomlink { flex-wrap: wrap; }
 }
 
-/* Full-screen startup: the loader is a direct child of body, not a glass card. */
+/* Full-screen startup: the loader is a direct child of body, not a glass card */
 body > #modelLoading {
   position: fixed;
   inset: 0;
@@ -885,14 +883,14 @@ body.dashboard-loading > .shell {
   pointer-events: none;
 }
 
-/* Color the preset mode and condition card according to the selected therapy. */
+/* Color the preset mode and condition card according to the selected therapy */
 #presetModeSetting { background: var(--warm-white); border-color: var(--line); }
 #presetModeSetting[data-mode="COOL"] { background: #e7efff; border-color: #bfd5fa; }
 #presetModeSetting[data-mode="COOL"] strong { color: #19429e; }
 #presetModeSetting[data-mode="HEAT"] { background: #fff4e9; border-color: #f4c4a5; }
 #presetModeSetting[data-mode="HEAT"] strong { color: #a84313; }
 
-/* Blue-led interface: sand is the neutral base; tangerine denotes heat. */
+/* Blue-led interface: sand is the neutral base; tangerine denotes heat */
 body { background: radial-gradient(ellipse at 50% 0%, #fffcf7 0%, #f3e8d5 75%, #ede2d0 100%); }
 .eyebrow { color: var(--cool-blue-dark); }
 .layout > aside.card, .layout > .right > .card, .stack > .card:not(.viewer) { border-top: 3px solid var(--royal-blue); }
@@ -918,11 +916,11 @@ body { background: radial-gradient(ellipse at 50% 0%, #fffcf7 0%, #f3e8d5 75%, #
 .fc-modal { border-top-color: var(--royal-blue); }
 .fc-modal-confirm { background: var(--royal-blue); border-color: var(--royal-blue) !important; }
 .fc-modal-confirm:hover { background: var(--cool-blue-dark); }
-/* Preserve the mode-dependent summary and the original orange brand underline. */
+/* Preserve the mode-dependent summary and the original orange brand underline */
 #presetModeSetting[data-mode="HEAT"] { background: #fff4e9; border-color: #f4c4a5; }
 #presetModeSetting[data-mode="COOL"] { background: #e7efff; border-color: #bfd5fa; }
 
-/* Unobstructed viewer toolbar and content-driven desktop column alignment. */
+/* Unobstructed viewer toolbar and content-driven desktop column alignment */
 .viewerstatus {
   position: static;
   inset: auto;
@@ -939,8 +937,7 @@ body { background: radial-gradient(ellipse at 50% 0%, #fffcf7 0%, #f3e8d5 75%, #
 .vieweractions { flex-shrink: 0; }
 .vieweractions button { white-space: nowrap; }
 @media (min-width:1121px) {
-  /* The center stack and actual configuration content establish the row.
-     Size containment excludes the long preset list from intrinsic row sizing. */
+  /* The center stack and actual configuration content establish the row */
   .layout { align-items: stretch; }
   .layout > .stack:not(.right) {
     align-self: start;
@@ -990,7 +987,7 @@ body { background: radial-gradient(ellipse at 50% 0%, #fffcf7 0%, #f3e8d5 75%, #
   .viewerstatus { padding: 8px 12px; }
 }
 
-/* Fill the existing configuration gap without setting a new column height. */
+/* Fill the existing configuration gap without setting a new column height */
 .session-notes {
   margin-top: 16px;
   padding: 13px;
@@ -1028,10 +1025,10 @@ body { background: radial-gradient(ellipse at 50% 0%, #fffcf7 0%, #f3e8d5 75%, #
   .session-notes textarea { flex: 1 1 72px; }
 }
 
-/* Space between the header and dashboard after removing the welcome section. */
+/* Space between the header and dashboard after removing the welcome section */
 .shell > .layout { margin-top: 20px; }
 
-/* Session history: matches the dashboard without resizing its columns. */
+/* Session history: matches the dashboard without resizing its columns */
 .notes-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-shrink:0; }
 .history-button { background:#e7efff; color:#19429e; border:1px solid #bfd5fa; border-radius:9px; padding:7px 10px; font-size:11px; font-weight:800; white-space:nowrap; }
 .history-button:hover { background:#d6e4ff; }
@@ -1052,7 +1049,7 @@ body { background: radial-gradient(ellipse at 50% 0%, #fffcf7 0%, #f3e8d5 75%, #
 .history-footer small { color:var(--muted); }
 #historyBackdrop { z-index:99998; }
 
-/* Inline preparation loader keeps Stop Session and all controls accessible. */
+/* Inline preparation loader keeps Stop Session and all controls accessible */
 .thermal-preparation { display:flex; align-items:center; gap:10px; padding:12px; margin-top:12px; border:1px solid #bfd5fa; border-radius:12px; background:#e7efff; color:#19429e; flex-wrap:wrap; }
 .thermal-preparation[hidden] { display:none !important; }
 .thermal-preparation[data-mode="HEAT"] { background:#fff4e9; border-color:#f4c4a5; color:#a84313; }
@@ -1061,17 +1058,23 @@ body { background: radial-gradient(ellipse at 50% 0%, #fffcf7 0%, #f3e8d5 75%, #
 .thermal-spinner { width:23px; height:23px; flex:none; border:3px solid currentColor; border-right-color:transparent; border-radius:50%; animation:spin .9s linear infinite; }
 #thermalValues { font-variant-numeric:tabular-nums; font-size:12px; white-space:nowrap; }
 
-/* Compact icon controls; retain accessible labels and keyboard focus. */
+/* Compact icon controls; retain accessible labels and keyboard focus */
 #historyBtn, #historyClose { display:inline-grid; place-items:center; width:34px; height:34px; padding:0; flex-shrink:0; }
 #historyBtn svg, #historyClose svg { display:block; }
+/* Compact telemetry grid */
+.readings { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }
+.reading { min-width: 0; padding: 10px; background: #eef4ff; border-color: #c8d9fa; }
+.reading strong { font-size: clamp(17px,1.65vw,23px); color: #19429e; white-space: nowrap; }
+.reading span { display: block; line-height: 1.35; overflow-wrap: anywhere; }
+#levelGauge { display: block; width: 100%; height: 7px; accent-color: var(--royal-blue); margin: 0 0 6px; }
+@media (min-width:1121px) { .layout { grid-template-columns:minmax(245px,.82fr) minmax(0,1.6fr) minmax(255px,.9fr); } }
+@media (max-width:520px) { .readings { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 </style>
   <script type="importmap">
    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}
   </script>
  <script>
-  // Continue the loading-animation phase after returning from Body Chart.
-  // A full page navigation still reloads the document, but this avoids
-  // restarting the pad and water motion from their initial keyframe.
+  // Continue the loading-animation phase after returning from Body Chart
   try {
     const started = Number(sessionStorage.getItem('fahrencool-loader-start'));
     if (started && Date.now() - started < 30000) {
@@ -1193,7 +1196,7 @@ body { background: radial-gradient(ellipse at 50% 0%, #fffcf7 0%, #f3e8d5 75%, #
       <div class="readings">
        <div class="reading">
         <span>
-         Water temperature
+         Circulating water temperature
         </span>
         <strong id="waterReading" aria-live="off">26.0 °C</strong>
         <span id="waterReadingLabel">Simulated starting temperature</span>
@@ -1216,6 +1219,22 @@ body { background: radial-gradient(ellipse at 50% 0%, #fffcf7 0%, #f3e8d5 75%, #
         <strong id="timeReading" aria-live="off">—:—</strong>
         <span id="timeReadingLabel">Select a preset to begin</span>
        </div>
+        <div class="reading">
+         <span>Control box / reservoir</span>
+         <strong id="reservoirReading" aria-live="off">26.0 °C</strong>
+         <span>Reservoir water temperature</span>
+        </div>
+        <div class="reading">
+         <span>Pad temperature</span>
+         <strong id="padReading" aria-live="off">26.0 °C</strong>
+         <span>Simulated pad temperature</span>
+        </div>
+        <div class="reading">
+         <span>Water level</span>
+         <strong id="levelReading" aria-live="off">85%</strong>
+         <progress id="levelGauge" max="100" value="85" aria-label="Simulated reservoir water level"></progress>
+         <span>Reservoir fill level</span>
+        </div>
       </div>
      </div>
     </section>
@@ -1355,8 +1374,7 @@ body { background: radial-gradient(ellipse at 50% 0%, #fffcf7 0%, #f3e8d5 75%, #
     import { HUMAN_SHADOW, CLINIC_SHADOW } from './config/lightingConfig.js';
     import { CAMERA_PRESETS } from './config/cameraConfig.js';
     
-    // Keep the Body Chart's animated character pipeline, with a lightweight
-    // simplified clinic environment for the dashboard.
+    // Character and clinic setup
     const HUMAN_URL = './assets/walking.fbx';
     const IDLE_URL = './assets/breathing.fbx';
     const MODEL_HEIGHT = 1.7;
@@ -1375,8 +1393,7 @@ body { background: radial-gradient(ellipse at 50% 0%, #fffcf7 0%, #f3e8d5 75%, #
       return numbers.length >= 2 ? numbers.slice(0, 2) : null;
     }
     
-    // Contrast requires a separate timed hot/cold controller. It is not offered
-    // as a single-temperature preview.
+    // Include only single-temperature presets
     const presets = THERAPY_PRESETS
       .filter(p => (p.mode === 'COOL' || p.mode === 'HEAT') && parseRange(p.temperature))
       .map((p, index) => ({
@@ -1465,8 +1482,7 @@ rimLight.position.set(-3, 3, -4);
 scene.add(rimLight);
 
 
-    // BODY CHART HOSPITAL: same imported GLB, arrangement and relative scale.
-    // Only the human rotates; the camera keeps looking into the clinic.
+    // BODY CHART HOSPITAL: same imported GLB, arrangement and relative scale
     const clinicGroup = new THREE.Group();
     scene.add(clinicGroup);
 function clinicMaterial(color, roughness = .9) {
@@ -1794,9 +1810,7 @@ function configureClinicShadowCamera(H) {
       uPulse: { value: 1 }
     };
     
-    // GPU-based highlight copied in principle from the working Body Chart.
-    // Region coordinates are computed ONCE when the FBX loads. No raycasting,
-    // surface projection, geometry rebuilding or texture uploads per frame.
+    // GPU-based anatomical highlighting
     function makeSkinMaterial() {
       const material = new THREE.MeshStandardMaterial({
         color: new THREE.Color(SKIN_HEX),
@@ -1916,8 +1930,7 @@ function configureClinicShadowCamera(H) {
         object.receiveShadow = false;
         object.frustumCulled = false;
       });
-      // Do not focus until the breathing skeleton has settled.
-      // Start with a correctly framed full-body view.
+      // Do not focus until the breathing skeleton has settled
       resetView(true);
     }
     
@@ -1952,8 +1965,7 @@ function configureClinicShadowCamera(H) {
       highlightColor.set(selected?.mode === 'HEAT' ? 0xff902f : 0x7187d9);
     }
 
-    // Rotate around the body instead of interpolating THROUGH it.
-    // The camera keeps a safe radius and a shallow vertical angle.
+    // Rotate around the body instead of interpolating THROUGH it
     function beginCameraTransition(instant = false) {
       if (instant) {
         orbitTransition = null;
@@ -2042,15 +2054,11 @@ function configureClinicShadowCamera(H) {
       // Choose the nearest equivalent rotation to avoid unnecessary spins.
       desiredBodyYaw += Math.round((bodyRoot.rotation.y - desiredBodyYaw) / (2 * Math.PI)) * 2 * Math.PI;
 
-      // Camera framing is independent of the highlight position.
-      // Center the human body's midline for ALL regions, including
-      // bilateral ones (shoulders, thighs, knees, hips, calves,
-      // and ankles). REGIONS[regionKey].x is only for highlighting.
+      // Center the body independently of the highlighted region
       const bodyCenterX = center.x;
       const regionHeight = bounds.min.y + region.y * size.y;
 
-      // Offset controls are optional manual framing adjustments.
-      // Leave offsetX at zero to keep both sides evenly visible.
+      // Offset controls are optional manual framing adjustments
       targetGoal.set(
         bodyCenterX + (settings.offsetX || 0) * size.x,
         regionHeight + (settings.offsetY || 0) * size.y,
@@ -2094,13 +2102,15 @@ function configureClinicShadowCamera(H) {
       $('targetReading').textContent = `${value} °C`;
     }
     
-    // Demo simulation: all values are generated locally, never from sensors.
-    // Keep simulation parameters here, independent of therapy reference data.
+    // Demo simulation: all values are generated locally, never from sensors
     const DEMO_CONFIG = {
       ambientCelsius: 26,
       preparationRateCelsiusPerSecond: 0.8, // illustrative DEMO rate, not TEC performance
       stabilizationSeconds: 2, // demo-only stability check
-      tickMilliseconds: 200
+      tickMilliseconds: 200,
+      reservoirTimeConstant: 2,
+      padTimeConstant: 4,
+      waterLevelPercent: 85
     };
     let demoPhase = 'idle';
     let preparationSeconds = 0;
@@ -2108,6 +2118,9 @@ function configureClinicShadowCamera(H) {
     let demoSecondsElapsed = 0;
     let demoDurationSeconds = 0;
     let demoTemperature = DEMO_CONFIG.ambientCelsius;
+    let reservoirTemperature = DEMO_CONFIG.ambientCelsius;
+    let padTemperature = DEMO_CONFIG.ambientCelsius;
+    let waterLevel = DEMO_CONFIG.waterLevelPercent;
     let demoTimer = null;
     let demoLastTick = 0;
 
@@ -2132,6 +2145,7 @@ function configureClinicShadowCamera(H) {
         presetTemperature: selected.temperature, presetDuration: selected.duration,
         initialTarget: Number($('tempSlider').value), initialDuration: Number($('durationSlider').value),
         initialWater: demoTemperature, minWater: demoTemperature, maxWater: demoTemperature,
+        initialReservoir: reservoirTemperature, initialPad: padTemperature, initialLevel: waterLevel,
         adjustments: 0
       };
     }
@@ -2139,7 +2153,7 @@ function configureClinicShadowCamera(H) {
       if (!activeHistory) return;
       const record = { ...activeHistory, status, ended: new Date().toISOString(),
         finalTarget: Number($('tempSlider').value), finalDuration: Number($('durationSlider').value),
-        elapsed: demoSecondsElapsed, preparationSeconds, totalDemoSeconds: preparationSeconds + demoSecondsElapsed, finalWater: demoTemperature, notes: $('sessionNotes').value.trim() };
+        elapsed: demoSecondsElapsed, preparationSeconds, totalDemoSeconds: preparationSeconds + demoSecondsElapsed, finalWater: demoTemperature, finalReservoir: reservoirTemperature, finalPad: padTemperature, finalLevel: waterLevel, notes: $('sessionNotes').value.trim() };
       activeHistory = null;
       historyRecords.unshift(record);
       persistHistory();
@@ -2148,6 +2162,7 @@ function configureClinicShadowCamera(H) {
     }
     const historyDate = value => { const date = new Date(value); return Number.isNaN(date.getTime()) ? '—' : date.toLocaleString(); };
     const historyTemp = value => Number.isFinite(value) ? value.toFixed(1) + ' °C' : '—';
+    const historyLevel = value => Number.isFinite(value) ? value.toFixed(0) + '%' : '—';
     function renderHistory() {
       const list = $('historyList'); list.replaceChildren();
       $('historyCount').textContent = `${historyRecords.length} saved session${historyRecords.length === 1 ? '' : 's'}`;
@@ -2159,7 +2174,7 @@ function configureClinicShadowCamera(H) {
         const h = document.createElement('h3'); h.textContent = String(r.preset || 'Therapy session'); card.append(h);
         const meta = document.createElement('p'); meta.textContent = `${r.mode === 'COOL' ? 'Cooling' : 'Heating'} · ${r.condition || '—'} · ${r.status || '—'}`; card.append(meta);
         const dl = document.createElement('dl');
-        const fields = [ ['Started',historyDate(r.started)], ['Ended',historyDate(r.ended)], ['Body region',r.region], ['Preset temperature',r.presetTemperature], ['Preset duration',r.presetDuration], ['Target (start → end)',`${historyTemp(r.initialTarget)} → ${historyTemp(r.finalTarget)}`], ['Duration (start → end)',`${r.initialDuration} → ${r.finalDuration} min`], ['Temperature preparation',Number.isFinite(r.preparationSeconds) ? clockText(r.preparationSeconds) : '—'], ['Therapy elapsed',Number.isFinite(r.preparationSeconds) ? clockText(Number(r.elapsed)||0) : '—'], ['Total session elapsed',clockText(Number(r.totalDemoSeconds ?? r.elapsed)||0)], ['Water (start → end)',`${historyTemp(r.initialWater)} → ${historyTemp(r.finalWater)}`], ['Water range (simulated)',`${historyTemp(r.minWater)} – ${historyTemp(r.maxWater)}`], ['Slider adjustments',r.adjustments] ];
+        const fields = [ ['Started',historyDate(r.started)], ['Ended',historyDate(r.ended)], ['Body region',r.region], ['Preset temperature',r.presetTemperature], ['Preset duration',r.presetDuration], ['Target (start → end)',`${historyTemp(r.initialTarget)} → ${historyTemp(r.finalTarget)}`], ['Duration (start → end)',`${r.initialDuration} → ${r.finalDuration} min`], ['Temperature preparation',Number.isFinite(r.preparationSeconds) ? clockText(r.preparationSeconds) : '—'], ['Therapy elapsed',Number.isFinite(r.preparationSeconds) ? clockText(Number(r.elapsed)||0) : '—'], ['Total session elapsed',clockText(Number(r.totalDemoSeconds ?? r.elapsed)||0)], ['Water (start → end)',`${historyTemp(r.initialWater)} → ${historyTemp(r.finalWater)}`], ['Water range (simulated)',`${historyTemp(r.minWater)} – ${historyTemp(r.maxWater)}`], ['Reservoir (start → end)',`${historyTemp(r.initialReservoir)} → ${historyTemp(r.finalReservoir)}`], ['Pad (start → end)',`${historyTemp(r.initialPad)} → ${historyTemp(r.finalPad)}`], ['Water level (start → end)',`${historyLevel(r.initialLevel)} → ${historyLevel(r.finalLevel)}`], ['Slider adjustments',r.adjustments] ];
         for (const [label,value] of fields) { const div = document.createElement('div'); const dt = document.createElement('dt'); const dd = document.createElement('dd'); dt.textContent = label; dd.textContent = String(value ?? '—'); div.append(dt,dd); dl.append(div); }
         card.append(dl); const note = document.createElement('p'); note.className = 'history-note'; note.textContent = `Notes: ${r.notes || 'No notes entered.'}`; card.append(note); list.append(card);
       }
@@ -2211,6 +2226,10 @@ function configureClinicShadowCamera(H) {
     function updateDemoDisplay() {
       const remaining = Math.max(0, demoDurationSeconds - demoSecondsElapsed);
       $('waterReading').textContent = `${demoTemperature.toFixed(1)} °C`;
+      $('reservoirReading').textContent = `${reservoirTemperature.toFixed(1)} °C`;
+      $('padReading').textContent = `${padTemperature.toFixed(1)} °C`;
+      $('levelReading').textContent = `${waterLevel.toFixed(0)}%`;
+      $('levelGauge').value = waterLevel;
       $('timeReading').textContent = clockText(remaining);
       $('waterReadingLabel').textContent = 'Simulated water temperature';
       $('timeReadingLabel').textContent = demoPhase === 'preparing' ? 'Waiting for target temperature' : demoPhase === 'therapy' ? 'Therapy time remaining' : demoPhase === 'complete' ? 'Session complete' : 'Selected preset duration';
@@ -2242,6 +2261,9 @@ function configureClinicShadowCamera(H) {
       demoSecondsElapsed = 0;
       demoDurationSeconds = selected ? Number($('durationSlider').value) * 60 : 0;
       demoTemperature = DEMO_CONFIG.ambientCelsius;
+      reservoirTemperature = DEMO_CONFIG.ambientCelsius;
+      padTemperature = DEMO_CONFIG.ambientCelsius;
+      waterLevel = DEMO_CONFIG.waterLevelPercent;
       $('startBtn').textContent = 'Start Session';
       $('startBtn').disabled = !selected;
       $('stopBtn').disabled = true;
@@ -2302,6 +2324,9 @@ function configureClinicShadowCamera(H) {
         demoTemperature = target;
         demoSecondsElapsed = Math.min(demoDurationSeconds, demoSecondsElapsed + dt);
       }
+      // Simulate reservoir and pad lag; the closed-loop water level stays constant.
+      reservoirTemperature += (demoTemperature - reservoirTemperature) * (1 - Math.exp(-dt / DEMO_CONFIG.reservoirTimeConstant));
+      padTemperature += (demoTemperature - padTemperature) * (1 - Math.exp(-dt / DEMO_CONFIG.padTimeConstant));
       if (activeHistory) {
         activeHistory.minWater = Math.min(activeHistory.minWater, demoTemperature);
         activeHistory.maxWater = Math.max(activeHistory.maxWater, demoTemperature);
@@ -2507,9 +2532,7 @@ function configureClinicShadowCamera(H) {
         if (!breathing.animations.length) {
           throw new Error('Breathing FBX has no animation clip');
         }
-        // Body Chart uses the walking FBX skeleton and the breathing clip.
-        // Match its hip anchoring and foot-grounding to prevent the body
-        // drifting vertically out of the camera's field of view.
+        // Load and ground the animated character
         const hipsTrack = character.animations?.[0]?.tracks.find(
           track => /hips.*\\.position$/i.test(track.name)
         );
@@ -2556,9 +2579,7 @@ function configureClinicShadowCamera(H) {
       }
     }
     
-    // Keep the animated feet at ground level, as in bodyChart.html.
-    // This prevents the FBX hip animation from shifting the entire model
-    // out of the viewer (the screenshot showed only the lower legs).
+    // Keep the animated feet at ground level, as in bodyChart.html
     function groundCharacter(dt) {
       if (!human || !mixer || !footBones.length) return;
 
@@ -2578,8 +2599,7 @@ function configureClinicShadowCamera(H) {
       grounded = true;
     }
 
-    // Render continuously for the breathing skeleton, but cap mobile rendering
-    // to approximately 30 fps. Pause completely while the tab is hidden.
+    // Render breathing animation with a mobile frame cap
     let lastShadowFrame = -Infinity;
     let lastFrame = 0;
     let elapsed = 0;
