@@ -829,6 +829,186 @@ button:focus-visible, summary:focus-visible {
   .brand-subtitle { font-size: 8px; }
 }
 
+
+/* FahrenCool glass panels */
+body.glass-panels {
+  --panel-radius: 24px;
+  --panel-pad: 15px;
+  --inner-radius: calc(var(--panel-radius) - var(--panel-pad));
+  --glass-line: oklch(43% .12 259 / .17);
+  --glass-blue: oklch(45% .17 262);
+  --muted: oklch(46% .043 259);
+  min-height: 100dvh;
+}
+
+.glass-panels .ui-layer :is(.glass-panel, .site-header) {
+  isolation: isolate;
+  border: 1px solid var(--glass-line);
+  border-radius: var(--panel-radius);
+  background-color: rgb(255 255 255 / .76);
+  background-image: linear-gradient(135deg in oklch, oklch(100% 0 0 / .62), oklch(96% .021 248 / .27) 45%, oklch(89% .048 252 / .34));
+  box-shadow:
+    inset 0 0 0 2px rgb(255 255 255 / .74),
+    inset 0 0 14px rgb(66 132 207 / .13),
+    0 2px 3px rgb(33 59 106 / .06),
+    0 12px 30px rgb(33 59 106 / .08);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+/* A narrow reflection follows the rim and never covers the content. */
+@supports ((mask-composite: exclude) or (-webkit-mask-composite: xor)) {
+  .glass-panels .ui-layer :is(.glass-panel, .site-header)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    border-radius: inherit;
+    padding: 3px;
+    background: linear-gradient(128deg in oklch,
+      rgb(75 147 237 / .44), rgb(255 255 255 / .96) 8%,
+      rgb(112 169 238 / .24) 27%, rgb(255 255 255 / .91) 45%,
+      rgb(255 255 255 / .08) 54%, rgb(90 150 226 / .30) 79%,
+      rgb(255 255 255 / .97) 94%, rgb(60 136 218 / .38));
+    -webkit-mask: linear-gradient(white 0 0) content-box, linear-gradient(white 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(white 0 0) content-box, linear-gradient(white 0 0);
+    mask-composite: exclude;
+  }
+}
+
+/* Body Chart navigation */
+.glass-panels .brand { white-space: nowrap; }
+.glass-panels :is(.body-panel-header h2, #presetBodyTitle) { color: #142d58; }
+.glass-panels :is(.body-panel-header, .body-panel-footer, .preset-header, .preset-footer) {
+  border-color: var(--glass-line);
+  padding-inline: var(--panel-pad);
+}
+.glass-panels .preset-header {
+  background: transparent;
+  border-bottom-width: 1px;
+}
+.glass-panels :is(.body-list, .preset-scroll) {
+  padding: var(--panel-pad);
+  scrollbar-color: rgb(57 98 163 / .4) transparent;
+  overscroll-behavior: contain;
+}
+.glass-panels :is(.menu-toggle, .back-button, .preset-close, .clear-button) {
+  border: 1px solid var(--glass-line);
+  border-radius: var(--inner-radius);
+  background: rgb(236 244 255 / .87);
+  color: var(--glass-blue);
+  box-shadow: inset 0 1px rgb(255 255 255 / .86);
+}
+.glass-panels .preset-close { flex-shrink: 0; }
+.glass-panels :is(.menu-toggle[aria-expanded="true"], .back-button:hover, .menu-toggle:hover, .preset-close:hover, .clear-button:hover) {
+  background: oklch(90% .052 254);
+}
+.glass-panels .part {
+  padding: 13px 12px;
+  margin-bottom: 6px;
+  border: 1px solid rgb(41 83 138 / .14);
+  border-radius: var(--inner-radius);
+  background: rgb(255 255 255 / .53);
+  box-shadow: inset 0 1px rgb(255 255 255 / .82);
+  transform: none;
+}
+.glass-panels .part:last-child { margin-bottom: 0; }
+.glass-panels .part:hover {
+  background: rgb(255 255 255 / .92);
+  border-color: rgb(57 118 213 / .4);
+}
+.glass-panels .part.active {
+  border-color: rgb(24 61 120 / .38);
+  background-color: #142d58;
+  background-image:
+    radial-gradient(ellipse at 100% 0% in oklch, oklch(61% .14 252 / .37), transparent 61%),
+    linear-gradient(120deg in oklch, oklch(37% .108 260 / .94), oklch(27% .086 260 / .93));
+  box-shadow: inset 0 1px 2px rgb(255 255 255 / .26), inset 0 0 16px rgb(98 161 255 / .13);
+  color: white;
+}
+.glass-panels .part.active::after {
+  content: "";
+  float: right;
+  width: 6px;
+  height: 11px;
+  margin-right: 5px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+/* Educational information */
+.glass-panels :is(.preset-fact-container, .condition-guide) {
+  background: oklch(93% .041 253 / .86);
+  border: 1px solid rgb(57 118 213 / .2);
+  border-radius: var(--inner-radius);
+  box-shadow: inset 0 1px 2px rgb(255 255 255 / .78);
+}
+.glass-panels :is(.preset-fact-label, .condition-guide strong, .preset-count, .cool-value) {
+  color: var(--glass-blue);
+}
+.glass-panels :is(.preset-intro, .condition-guide p, .preset-why p, .preset-safety-content, .preset-footer p) {
+  color: oklch(39% .057 257);
+}
+.glass-panels :is(.preset-card, .preset-empty) {
+  background: rgb(255 255 255 / .76);
+  border: 1px solid var(--glass-line);
+  border-radius: var(--inner-radius);
+  box-shadow: inset 0 1px 1px rgb(255 255 255 / .95), 0 3px 10px rgb(26 54 106 / .045);
+  transform: none;
+}
+.glass-panels .preset-card:only-child { grid-column: 1 / -1; }
+.glass-panels .preset-name { color: #142d58; overflow-wrap: anywhere; }
+.glass-panels :is(.preset-condition, .preset-badge) { border-radius: 5px; }
+.glass-panels .preset-condition { color: var(--muted); background: rgb(48 78 119 / .075); }
+.glass-panels .preset-badge.cool { background: oklch(93% .041 253); color: var(--glass-blue); }
+.glass-panels .preset-badge.heat { background: oklch(94% .052 62); color: oklch(46% .135 43); }
+.glass-panels :is(.preset-detail, .preset-why, .preset-phase, .preset-safety) {
+  border: 0;
+  border-top: 1px solid var(--glass-line);
+  background: transparent;
+  padding: 9px 0 0;
+  border-radius: 0;
+}
+.glass-panels .preset-detail-label { color: var(--muted); font-size: 11px; margin-bottom: 4px; }
+.glass-panels .preset-safety { padding-top: 0; }
+.glass-panels .preset-safety summary { padding: 12px 0; color: var(--glass-blue); }
+.glass-panels .preset-safety-content { padding: 0; }
+.glass-panels .preset-footer { background: rgb(255 255 255 / .29); }
+.glass-panels .preset-scroll :is(.preset-why p, .preset-safety-content, .condition-guide p) {
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+/* Keep the clinic visible without filtering its moving canvas on mobile. */
+@media (max-width: 767px), (prefers-reduced-transparency: reduce) {
+  .glass-panels .ui-layer :is(.glass-panel, .site-header) {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background-color: rgb(255 255 255 / .94);
+  }
+}
+@media (max-width: 767px) {
+  .glass-panels .ui-layer { --panel-pad: 13px; --panel-radius: 22px; }
+  .glass-panels .preset-panel { max-height: min(80dvh, 100dvh - 102px); }
+  .glass-panels .brand-subtitle { line-height: 1.25; }
+}
+@media (max-width: 359px) {
+  .glass-panels .site-header { gap: 4px; padding-inline: 8px; }
+  .glass-panels .brand { font-size: 15px; }
+  .glass-panels .header-actions { gap: 4px; }
+  .glass-panels .preset-details { grid-template-columns: 1fr; }
+}
+@media (max-height: 590px) {
+  .glass-panels .preset-panel { overflow-y: auto; overscroll-behavior: contain; }
+  .glass-panels .preset-scroll { flex: none; overflow: visible; }
+  .glass-panels .body-panel-header p { display: none; }
+  .glass-panels .body-panel-header { padding-block: 10px; }
+  .glass-panels .body-panel-header h2 { margin: 0; }
+  .glass-panels .body-panel-footer { padding-block: 8px; }
+}
 </style>
 
 <script type="importmap">
@@ -973,7 +1153,7 @@ button:focus-visible, summary:focus-visible {
 </style>
 </head>
 
-<body class="intro-playing">
+<body class="intro-playing glass-panels">
 <main class="clinic-stage">
   <div id="viewer" role="img"
        aria-label="3D human body viewer. Choose a region using the Body Parts buttons and drag to rotate."></div>

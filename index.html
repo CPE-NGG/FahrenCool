@@ -898,6 +898,179 @@ body { background: radial-gradient(ellipse at 50% 0%, #fffcf7 0%, #f3e8d5 75%, #
 #levelGauge { display: block; width: 100%; height: 7px; accent-color: var(--royal-blue); margin: 0 0 6px; }
 @media (min-width:1121px) { .layout { grid-template-columns:minmax(245px,.82fr) minmax(0,1.6fr) minmax(255px,.9fr); } }
 @media (max-width:520px) { .readings { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+
+/* FahrenCool glass panels */
+body.glass-panels {
+  --panel-radius: 24px;
+  --panel-pad: 15px;
+  --inner-radius: calc(var(--panel-radius) - var(--panel-pad));
+  --glass-line: oklch(43% .12 259 / .17);
+  --glass-blue: oklch(45% .17 262);
+  --muted: oklch(46% .043 259);
+  min-height: 100dvh;
+  background-color: var(--sand);
+  background-image:
+    radial-gradient(ellipse at 7% 20% in oklch, oklch(87% .068 250 / .65), transparent 39%),
+    radial-gradient(ellipse at 96% 83% in oklch, oklch(87% .072 252 / .55), transparent 37%),
+    radial-gradient(ellipse at 53% 5% in oklch, oklch(99% .009 80), oklch(93.5% .03 81) 74%);
+}
+
+.glass-panels .shell :is(.card, .top, .bottomlink) {
+  position: relative;
+  isolation: isolate;
+  border: 1px solid var(--glass-line);
+  border-radius: var(--panel-radius);
+  background-color: rgb(255 255 255 / .76);
+  background-image: linear-gradient(135deg in oklch, oklch(100% 0 0 / .62), oklch(96% .021 248 / .27) 45%, oklch(89% .048 252 / .34));
+  box-shadow:
+    inset 0 0 0 2px rgb(255 255 255 / .74),
+    inset 0 0 14px rgb(66 132 207 / .13),
+    0 2px 3px rgb(33 59 106 / .06),
+    0 12px 30px rgb(33 59 106 / .08);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+.glass-panels .shell .card:not(.viewer) {
+  padding: var(--panel-pad);
+}
+
+/* A narrow reflection follows the rim and never covers the content. */
+@supports ((mask-composite: exclude) or (-webkit-mask-composite: xor)) {
+  .glass-panels .shell :is(.card, .top, .bottomlink)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    border-radius: inherit;
+    padding: 3px;
+    background: linear-gradient(128deg in oklch,
+      rgb(75 147 237 / .44), rgb(255 255 255 / .96) 8%,
+      rgb(112 169 238 / .24) 27%, rgb(255 255 255 / .91) 45%,
+      rgb(255 255 255 / .08) 54%, rgb(90 150 226 / .30) 79%,
+      rgb(255 255 255 / .97) 94%, rgb(60 136 218 / .38));
+    -webkit-mask: linear-gradient(white 0 0) content-box, linear-gradient(white 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(white 0 0) content-box, linear-gradient(white 0 0);
+    mask-composite: exclude;
+  }
+}
+
+.glass-panels .card h2 { color: #142d58; }
+.glass-panels .card :is(.preset, .setting, .btn, .session-notes, .thermal-preparation) {
+  border-radius: var(--inner-radius);
+}
+
+.glass-panels .presetlist {
+  gap: 6px;
+  scrollbar-color: rgb(57 98 163 / .4) transparent;
+}
+
+.glass-panels .presetlist .preset {
+  border: 1px solid rgb(41 83 138 / .12);
+  background: rgb(255 255 255 / .46);
+  box-shadow: inset 0 1px rgb(255 255 255 / .82);
+  padding: 12px 10px;
+}
+
+.glass-panels .preset strong { font-size: 13px; line-height: 1.32; }
+.glass-panels .preset .tag { border-radius: 5px; }
+.glass-panels .presetlist .preset:hover { background: rgb(255 255 255 / .9); }
+.glass-panels .presetlist .preset:focus-visible { outline-offset: -3px; }
+.glass-panels .presetlist .preset.active {
+  --tint: 56 127 239;
+  border-color: rgb(var(--tint) / .58);
+  background: rgb(var(--tint) / .13);
+  box-shadow: inset 0 0 0 1px rgb(var(--tint) / .22), inset 0 2px 4px rgb(255 255 255 / .73);
+}
+.glass-panels .presetlist .preset.active:has(.heat) { --tint: 232 109 36; }
+.glass-panels .preset.active .tag { background: var(--glass-blue); color: white; }
+.glass-panels .preset.active .tag.heat { background: oklch(49% .15 44); }
+.glass-panels .viewerhead, .glass-panels .viewerstatus {
+  background: transparent;
+  border-bottom: 1px solid var(--glass-line);
+}
+.glass-panels .viewerhead h2 { margin: 0; }
+.glass-panels .viewerhead { border-bottom: 0; padding-bottom: 4px; }
+.glass-panels .viewerstatus { padding-bottom: 12px; }
+
+.glass-panels .right .setting,
+.glass-panels .right #presetModeSetting,
+.glass-panels .right .session-notes {
+  background: rgb(255 255 255 / .46);
+  border-color: var(--glass-line);
+  box-shadow: inset 0 1px 2px rgb(255 255 255 / .94);
+}
+
+.glass-panels .right #presetModeSetting[data-mode="COOL"] {
+  background: oklch(91% .052 253 / .74);
+  border-color: rgb(57 118 213 / .25);
+}
+.glass-panels .right #presetModeSetting[data-mode="HEAT"] {
+  background: oklch(94% .052 62 / .87);
+  border-color: rgb(219 104 40 / .25);
+}
+.glass-panels .session-notes textarea {
+  background: rgb(255 255 255 / .82);
+  border-color: var(--glass-line);
+  border-radius: 5px;
+}
+.glass-panels .session-notes textarea::placeholder { color: var(--muted); }
+.glass-panels .vieweractions button,
+.glass-panels .history-button,
+.glass-panels .bottomlink a {
+  color: var(--glass-blue);
+  border-color: var(--glass-line);
+  background: rgb(236 244 255 / .82);
+}
+.glass-panels :is(.vieweractions button, .history-button, .bottomlink a):hover {
+  background: oklch(90% .052 254);
+}
+
+/* The six readings share one navy surface. */
+.glass-panels .shell .card.session-glass {
+  background-color: #142d58;
+  background-image:
+    radial-gradient(ellipse at 100% 0% in oklch, oklch(61% .14 252 / .37), transparent 61%),
+    linear-gradient(120deg in oklch, oklch(37% .108 260 / .94), oklch(27% .086 260 / .93));
+  border-color: rgb(24 61 120 / .38);
+  box-shadow: inset 0 1px 2px rgb(255 255 255 / .26), inset 0 0 16px rgb(98 161 255 / .13), 0 10px 24px rgb(26 54 106 / .16);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.glass-panels .session-glass h2,
+.glass-panels .session-glass .reading strong { color: white; }
+.glass-panels .session-glass .small,
+.glass-panels .session-glass .reading span { color: oklch(87% .039 255); }
+.glass-panels .session-glass .reading span:first-child { color: oklch(95% .017 255); font-weight: 600; }
+.glass-panels .session-glass #waterReading { color: oklch(86% .093 241); }
+.glass-panels .session-glass :is(#targetReading, #timeReading) { color: white; }
+.glass-panels .session-glass #levelGauge { accent-color: oklch(82% .102 245); }
+.glass-panels .session-glass .readings { gap: 0; }
+.glass-panels .session-glass .reading {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 12px 10px;
+  border-top: 1px solid rgb(255 255 255 / .17);
+}
+.glass-panels .session-glass .reading strong { font-variant-numeric: tabular-nums; }
+.glass-panels .fc-modal {
+  border: 1px solid var(--glass-line);
+  background: rgb(250 252 255 / .96);
+}
+@media (max-width: 767px), (prefers-reduced-transparency: reduce) {
+  .glass-panels .shell :is(.top, .card:not(.session-glass), .bottomlink) {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background-color: rgb(255 255 255 / .9);
+  }
+}
+@media (max-width: 380px) {
+  .glass-panels .shell { --panel-pad: 12px; --panel-radius: 21px; }
+  .glass-panels .session-glass .reading { padding-inline: 6px; }
+}
 </style>
   <script type="importmap">
    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}
@@ -1046,7 +1219,7 @@ body { background: radial-gradient(ellipse at 50% 0%, #fffcf7 0%, #f3e8d5 75%, #
 }
 </style>
 </head>
- <body class="dashboard-loading">
+ <body class="dashboard-loading glass-panels">
   <div id="modelLoading" class="fc-glass" style="--fc-phase:var(--fc-return, 0s)" aria-label="Loading FahrenCool" role="status" aria-live="polite">
     <div class="fc-loader">
       <div class="fc-pad" aria-hidden="true">
@@ -1125,7 +1298,7 @@ body { background: radial-gradient(ellipse at 50% 0%, #fffcf7 0%, #f3e8d5 75%, #
        </div>
       </div>
      </div>
-     <div class="card">
+     <div class="card session-glass">
       <h2>
        Session Readings
       </h2>
