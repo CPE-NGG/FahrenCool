@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FahrenCool | Body Region Quick Reference</title>
+  <link rel="preload" href="./assets/fahrencool-human.glb" as="fetch" crossorigin="anonymous" fetchpriority="high">
 <link rel="icon" type="image/x-icon" href="./favicon.ico">
 <style>
 :root {
@@ -1020,6 +1021,11 @@ body.glass-panels {
 }
 </script>
 <style>
+/* Delayed recovery controls */
+.fc-recovery:not([hidden]) { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+.fc-recovery a { color: #19429e; text-decoration: underline; font-weight: 700; }
+.fc-glass:has(.fc-recovery:not([hidden])) { overflow-y: auto; align-items: safe center; padding-block: 24px; }
+.fc-glass:has(.fc-recovery:not([hidden])) .fc-loader { gap: 20px; }
 /* Shared full-screen loader */
 .fc-glass {
   --fc-width: min(368px, 76vw, 74dvh);
@@ -1185,6 +1191,10 @@ body.glass-panels {
         <span class="brand-fahren">FAHREN</span><span class="brand-cool">COOL</span>
       </div>
       <p id="fcLoadMessage" class="fc-loader-message"></p>
+      <div class="fc-recovery" hidden>
+        <a href="./bodyChart.html">Retry</a>
+        <a href="./index.html">Back to Dashboard</a>
+      </div>
     </div>
   </div>
 
@@ -1286,17 +1296,46 @@ body.glass-panels {
 </main>
 
 <script>
-if (location.protocol === "file:") {
-  document.getElementById("loading").classList.add("failed");
-  document.getElementById("fcLoadMessage").textContent =
-    "Open this page through a local web server, not as a file.";
-}
+  // A classic script can still show recovery controls when a module fails to import.
+  (() => {
+    const overlay = document.querySelector('.fc-glass');
+    const label = overlay.querySelector('.fc-loader-message');
+    const actions = overlay.querySelector('.fc-recovery');
+    let finished = false;
+    let failed = false;
+    let timer;
+    function report(message, fatal = false) {
+      if (finished || failed) return;
+      failed = fatal;
+      overlay.classList.toggle('failed', fatal);
+      label.textContent = message;
+      label.style.display = 'block';
+      actions.hidden = false;
+    }
+    timer = setTimeout(() => report('Loading is taking longer than expected. You can wait or retry.'), 12000);
+    window.fcStartup = {
+      fail: message => report(message, true),
+      done() {
+        finished = true;
+        clearTimeout(timer);
+        label.style.removeProperty('display');
+        label.textContent = '';
+        actions.hidden = true;
+        overlay.classList.remove('failed');
+        overlay.classList.add('hidden');
+      }
+    };
+    window.addEventListener('error', event => {
+      if (event.target?.type === 'module' || event.error) {
+        report('The 3D view could not start. Check the browser console for a missing module or WebGL error.', true);
+      }
+    }, true);
+    if (location.protocol === 'file:') report('Open FahrenCool through your local server or GitHub Pages.', true);
+  })();
 </script>
-
 <script type="module">
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { FBXLoader } from "three/addons/loaders/FBXLoader.js";
 
 import { REGIONS } from "./data/bodyRegions.js";
 import { THERAPY_PRESETS } from "./data/therapyPresets.js";
@@ -1307,8 +1346,7 @@ import {
   CLINIC_MODEL_URL,
   RUG_NAME,
   FRONT_DIRECTION,
-  SKIN_HEX,
-  HIGHLIGHT_HEX
+  SKIN_HEX
 } from "./config/modelConfig.js";
 
 import {
@@ -1320,12 +1358,90 @@ import {
   CLINIC_SHADOW
 } from "./config/lightingConfig.js";
 
+// Validate the imported room separately from the built-in floor and walls.
+async function loadClinicAsset() {
+  const clinic = await new GLTFLoader().loadAsync(CLINIC_MODEL_URL);
+  let hasGeometry = false;
+  clinic.scene.traverseVisible(object => {
+    if (object.isMesh && object.geometry?.attributes?.position?.count > 0) {
+      hasGeometry = true;
+    }
+  });
+  if (!hasGeometry) throw new Error('No visible clinic geometry');
+  return clinic;
+}
+
+// Paint the entire view behind the opaque loader before starting the fade.
+async function renderCompleteScene() {
+  const nextFrame = () => new Promise(resolve => requestAnimationFrame(resolve));
+  await nextFrame();
+  renderer.shadowMap.needsUpdate = true;
+  renderer.render(scene, camera);
+  await nextFrame();
+  if (renderer.getContext().isContextLost()) throw new Error('WebGL context lost');
+  renderer.render(scene, camera);
+}
+
+// Both pages request the same human and animation clips.
+async function loadFahrenCoolHuman(walkURL, idleURL) {
+  const url = './assets/fahrencool-human.glb';
+  try {
+    const gltf = await new GLTFLoader().loadAsync(url);
+    const walking = gltf.animations.find(clip => clip.name === 'Walking');
+    const breathing = gltf.animations.find(clip => clip.name === 'Breathing');
+    const mesh = gltf.scene.getObjectByName('FahrenCool_Body');
+    if (!mesh?.isSkinnedMesh || !walking || !breathing) throw new Error('Missing human or animation');
+    const { idleMin, idleMax } = mesh.userData;
+    if (!idleMin || !idleMax) throw new Error('Missing fitted bounds');
+
+    // Use the measured rest bounds to avoid skinning every vertex during camera setup.
+    mesh.boundingBox = new THREE.Box3(
+      new THREE.Vector3().fromArray(idleMin),
+      new THREE.Vector3().fromArray(idleMax)
+    );
+    mesh.boundingSphere = mesh.boundingBox.getBoundingSphere(new THREE.Sphere());
+    mesh.frustumCulled = false;
+    mesh.userData.fcPacked = true;
+    gltf.scene.userData.fcPacked = true;
+    gltf.scene.animations = [walking, breathing];
+    return { character: gltf.scene, idle: { animations: [breathing] } };
+  } catch (error) {
+    console.warn('Optimized human unavailable. Trying legacy FBX files.', error);
+    const { FBXLoader } = await import('three/addons/loaders/FBXLoader.js');
+    const loader = new FBXLoader();
+    const [character, idle] = await Promise.all([loader.loadAsync(walkURL), loader.loadAsync(idleURL)]);
+    return { character, idle };
+  }
+}
+
+// Compute highlight coordinates from the static mesh before any bone animation.
+function preparePackedMesh(mesh, material) {
+  const geometry = mesh.geometry;
+  geometry.computeBoundingBox();
+  const box = geometry.boundingBox;
+  const size = box.getSize(new THREE.Vector3());
+  const midX = (box.min.x + box.max.x) * .5;
+  const p = geometry.attributes.position;
+  const n = geometry.attributes.normal;
+  const data = new Float32Array(p.count * 4);
+  for (let i = 0; i < p.count; i++) {
+    data[i * 4] = (p.getX(i) - midX) * 2 / size.x;
+    data[i * 4 + 1] = (p.getY(i) - box.min.y) / size.y;
+    data[i * 4 + 2] = n.getX(i);
+    data[i * 4 + 3] = n.getZ(i) * FRONT_DIRECTION;
+  }
+  geometry.setAttribute('bodyCoord', new THREE.BufferAttribute(data, 4));
+  mesh.material = material;
+  mesh.castShadow = true;
+  mesh.receiveShadow = false;
+}
+
 // File paths
 const WALK_FILE = "./assets/walking.fbx";
 const IDLE_FILE = "./assets/breathing.fbx";
 const MAIN_PAGE_URL = "./index.html";
-const CAMERA_REVEAL_SECONDS = 3.4;
-const MOBILE_CAMERA_REVEAL_SECONDS = 2.0;
+const CAMERA_REVEAL_SECONDS = 1.25;
+const MOBILE_CAMERA_REVEAL_SECONDS = 1.0;
 const CAMERA_CLOSE_DISTANCE_FACTOR = 2.15; // Increase for a safer, wider opening shot
 const CAMERA_HEAD_HEIGHT_FACTOR = 0.84; // Adjust if the head is too high/low
 let cinematicActive = false;
@@ -1476,8 +1592,7 @@ renderer.shadowMap.autoUpdate = false;
 
 viewer.appendChild(renderer.domElement);
 
-const gltfLoader = new GLTFLoader();
-const fbxLoader = new FBXLoader();
+
 const clock = new THREE.Clock();
 let lastMobileShadowUpdate = 0;
 
@@ -2257,7 +2372,7 @@ function updateRugFollowing() {
   const parent = rugObject.parent;
   if (!parent) return;
 
-  scene.updateMatrixWorld(true);
+  rugObject.updateWorldMatrix(true, false);
 
   const currentCenter = rugObject.localToWorld(
     rugAnchorLocal.clone()
@@ -2459,6 +2574,10 @@ function setupHuman(character) {
   character.traverse(object => {
     if (!object.isMesh) return;
 
+    if (object.userData.fcPacked) {
+      preparePackedMesh(object, createBodyMaterial());
+      return;
+    }
     object.geometry = object.geometry.clone();
 
     const geometry = object.geometry;
@@ -2563,11 +2682,11 @@ function setupCharacterAnimations(walking, breathing) {
     : null;
 
   walkAction = characterMixer.clipAction(
-    removeHorizontalRootMotion(walkClip)
+    walking.userData.fcPacked ? walkClip : removeHorizontalRootMotion(walkClip)
   );
 
   idleAction = characterMixer.clipAction(
-    removeHorizontalRootMotion(idleClip, anchor)
+    walking.userData.fcPacked ? idleClip : removeHorizontalRootMotion(idleClip, anchor)
   );
 
   walkAction.setLoop(THREE.LoopRepeat);
@@ -3045,48 +3164,36 @@ resizeObserver.observe(viewer);
 
 mobileQuery.addEventListener("change", resize);
 
-// Load models
+// Prepare the entire room before the camera reveal.
+let sceneReady = false;
 async function initScene() {
+  let message = 'Could not prepare the 3D scene. Please retry.';
   try {
-    const clinicPromise = gltfLoader
-      .loadAsync(CLINIC_MODEL_URL)
-      .catch(error => {
-        console.warn("Clinic unavailable:", error);
-        return null;
-      });
-
-    const [walking, breathing, clinic] = await Promise.all([
-      fbxLoader.loadAsync(WALK_FILE),
-      fbxLoader.loadAsync(IDLE_FILE),
-      clinicPromise
+    const [{ character, idle }, clinic] = await Promise.all([
+      loadFahrenCoolHuman(WALK_FILE, IDLE_FILE).catch(error => {
+        message = 'Could not load the human model. Check assets/fahrencool-human.glb.';
+        throw error;
+      }),
+      loadClinicAsset().catch(error => {
+        message = 'Could not load the clinic. Check ' + CLINIC_MODEL_URL + ' and retry.';
+        throw error;
+      })
     ]);
-
-    setupHuman(walking);
-    setupCharacterAnimations(walking, breathing);
-
-    if (clinic) {
-      setupClinicModel(clinic, bodyHeight);
-    }
-
+    if (disposed) return;
+    setupHuman(character);
+    setupCharacterAnimations(character, idle);
+    setupClinicModel(clinic, bodyHeight);
     updateRugFollowing();
-
     startCinematic();
-    clock.getDelta(); // Discard time spent loading assets
-
-    markShadowDirty();
-    renderer.shadowMap.needsUpdate = true;
-    // Keep the lightweight CSS/SVG loader responsive during asset parsing.
-    // Only begin the expensive continuous 3D render loop once everything is ready.
-    renderer.render(scene, camera);
+    await renderCompleteScene();
+    if (disposed) return;
+    sceneReady = true;
     startLoop();
-    requestAnimationFrame(() => loading.classList.add("hidden"));
-
+    window.fcStartup.done();
   } catch (error) {
-    console.error(error);
-
-    loading.classList.add("failed");
-    loadMessage.textContent =
-      "Could not load the 3D models. Check the assets folder and file names.";
+    if (disposed) return;
+    console.error('FahrenCool Body Chart startup failed', error);
+    window.fcStartup.fail(message);
   }
 }
 
@@ -3186,7 +3293,7 @@ function frame(now) {
 }
 
 function startLoop() {
-  if (rafId || disposed) return;
+  if (!sceneReady || rafId || disposed) return;
 
   clock.getDelta();
   lastFrameTime = 0;
@@ -3226,6 +3333,20 @@ window.addEventListener("pagehide", event => {
   }
 });
 
+// Restore a usable chart when browser history returns to the cached exit view.
+window.addEventListener("pageshow", event => {
+  if (!event.persisted || !exitNavigating) return;
+  exitNavigating = false;
+  exitActive = false;
+  bodyRoot.position.x = 0;
+  humanTargetX = 0;
+  setBodyView("front", false);
+  enterIdleState();
+  document.body.classList.remove("exit-playing");
+  loading.classList.add("hidden");
+  resize();
+  startLoop();
+});
 resize();
 initScene();
 
